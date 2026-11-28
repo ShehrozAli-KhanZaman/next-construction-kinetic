@@ -76,6 +76,55 @@ body {
   scroll-behavior: smooth;
 }
 
+.home-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+  animation: home-grid-drift 56s linear infinite;
+}
+
+@keyframes home-grid-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 72px;
+  }
+}
+
+.home-scroll span {
+  display: block;
+  width: 1px;
+  height: 42px;
+  background: linear-gradient(#f7b928, transparent);
+  animation: home-scroll 1.8s ease-in-out infinite;
+}
+
+@keyframes home-scroll {
+  0% {
+    transform: scaleY(0.35);
+    transform-origin: top;
+    opacity: 0.3;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.35);
+    transform-origin: bottom;
+    opacity: 0.3;
+  }
+}
+
+#home,
+#projects,
+#construction {
+  scroll-margin-top: 84px;
+}
+
 @font-face {
   font-family: "Waterfall";
   font-style: normal;

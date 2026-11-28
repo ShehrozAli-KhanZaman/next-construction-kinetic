@@ -2,8 +2,7 @@
 
 import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
-import { FaArrowDown, FaMapMarkerAlt, FaArrowRight } from "react-icons/fa"
-import { useActiveSection } from "@/context/ActiveSectionContext"
+import { FaMapMarkerAlt } from "react-icons/fa"
 
 const featuredProject = {
   title: "The Springs Apartment Homes",
@@ -21,75 +20,44 @@ const featuredProject = {
   slug: "the-springs",
 }
 
+const reveal = {
+  hidden: { opacity: 0, y: 32 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } },
+}
+
 export default function Projects() {
   const router = useRouter()
-  const { activeSection, setActiveSection, setScrollDirection } = useActiveSection()
 
   const handleExplore = () => {
     router.push(`/projects/${featuredProject.slug}`)
   }
 
-  const handleNextSection = () => {
-    setScrollDirection("down")
-    setActiveSection((prev) => prev + 1)
-  }
-
-  const handlePrevSection = () => {
-    setScrollDirection("up")
-    setActiveSection((prev) => prev - 1)
-  }
-
   return (
-    <section className="relative min-h-screen w-full overflow-hidden flex items-center justify-center">
-      {/* Subtle geometric background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-emerald-900/10" />
-        <svg
-          className="absolute inset-0 w-full h-full opacity-[0.03]"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern
-              id="grid"
-              width="60"
-              height="60"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 60 0 L 0 0 0 60"
-                fill="none"
-                stroke="white"
-                strokeWidth="0.5"
-              />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid)" />
-        </svg>
-      </div>
-
-      <div className="relative z-10 w-full max-w-5xl mx-auto px-1 md:px-6 py-12">
+    <section id="projects" className="relative flex items-center px-4 py-16 sm:px-6 sm:py-24">
+      <div className="relative z-10 w-full max-w-5xl mx-auto">
         {/* Section label */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-4"
+          variants={reveal}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-80px" }}
+          className="mb-5 text-center"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-white/70 text-sm font-medium tracking-widest uppercase">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse text-white" />
-            Featured Project
-          </span>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
+            Featured project
+          </p>
         </motion.div>
 
         {/* Main card - clickable */}
         <motion.button
           onClick={handleExplore}
           className="w-full text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-2xl"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          whileHover={{ scale: 1.01 }}
-          whileTap={{ scale: 0.99 }}
+          variants={reveal}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-40px" }}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.995 }}
         >
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/[0.08] to-white/[0.02] backdrop-blur-xl border border-white/10 p-6 md:p-10 lg:p-12 shadow-2xl">
             {/* Animated gradient border on hover */}
@@ -107,31 +75,37 @@ export default function Projects() {
                     <span className="block text-white/90">
                       {featuredProject.title}
                     </span>
-                    <span className="block lg:mt-1 bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400 bg-clip-text text-transparent">
+                    <span className="mt-1 block text-[#f7b928]">
                       {featuredProject.tagline}
                     </span>
                   </motion.h2>
 
-                  <div className="hidden md:block space-y-4">
-                    <p className="text-sm text-emerald-400/90 font-medium">
+                  <div className="space-y-4">
+                    <p className="text-sm font-medium text-[#f7b928]">
                       {featuredProject.developer}
                     </p>
-
-                    <div className="flex items-start gap-3 text-white/70">
-                      {/* <FaMapMarkerAlt className="mt-0.5 flex-shrink-0 text-emerald-400/80" /> */}
-                      <p className="text-sm md:text-base leading-relaxed">
-                        {featuredProject.description}
-                      </p>
-                    </div>
-
+                    <p className="text-sm leading-relaxed text-white/70 md:text-base">
+                      {featuredProject.description}
+                    </p>
                   </div>
 
-                  {/* Location badge */}
                   <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-400/20 text-white text-base md:text-base">
-                      <FaMapMarkerAlt className="text-emerald-400" size={12} />
+                    {featuredProject.highlights.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] text-white/70"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-white">
+                      <FaMapMarkerAlt className="text-[#33a137]" size={12} />
                       {featuredProject.location}
                     </span>
+                    <span className="text-sm font-semibold text-[#f7b928]">View project</span>
                   </div>
                 </div>
 
@@ -155,34 +129,6 @@ export default function Projects() {
             </div>
           </div>
         </motion.button>
-
-        {/* Navigation */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="flex justify-center gap-4 mt-2"
-        >
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handlePrevSection}
-            className="flex items-center justify-center w-12 h-12 bg-white/10 backdrop-blur border border-white/20 rounded-full text-white hover:bg-white/20 transition-colors disabled:opacity-50"
-            disabled={activeSection <= 0}
-            aria-label="Previous section"
-          >
-            <FaArrowDown className="rotate-180" size={20} />
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleNextSection}
-            className="flex items-center justify-center w-12 h-12 bg-white/10 backdrop-blur border border-white/20 rounded-full text-white hover:bg-white/20 transition-colors"
-            aria-label="Next section"
-          >
-            <FaArrowDown size={20} />
-          </motion.button>
-        </motion.div>
       </div>
     </section>
   )

@@ -15,7 +15,7 @@ import {
   LayoutGrid,
   Paintbrush,
 } from "lucide-react"
-import { FaArrowDown, FaArrowUp, FaChevronLeft, FaChevronRight } from "react-icons/fa"
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa"
 import { useActiveSection } from "@/context/ActiveSectionContext"
 import { layoutsImagesPdfs, steps, textSections } from "@/lib/utils"
 
@@ -94,29 +94,9 @@ function optionValue(label) {
   return label.toLowerCase().replace(/\s/g, "-")
 }
 
-function holdSectionScroll(event) {
-  const el = event.currentTarget
-  if (el.scrollHeight <= el.clientHeight + 4) return
-  if (event.type !== "wheel") {
-    event.stopPropagation()
-    return
-  }
-  const atTop = el.scrollTop <= 0
-  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 4
-  if ((event.deltaY < 0 && !atTop) || (event.deltaY > 0 && !atBottom)) {
-    event.stopPropagation()
-  }
-}
-
 export default function Construction() {
   const router = useRouter()
-  const {
-    activeSection,
-    setActiveSection,
-    setScrollDirection,
-    constructionView,
-    setConstructionView,
-  } = useActiveSection()
+  const { constructionView, setConstructionView } = useActiveSection()
 
   const view = VIEWS.some((item) => item.id === constructionView)
     ? constructionView
@@ -158,11 +138,6 @@ export default function Construction() {
   const drawings = layoutFiles.filter((file) => /\.(jpg|jpeg|png|webp)$/i.test(file))
   const pdfs = layoutFiles.filter((file) => /\.pdf$/i.test(file))
 
-  const goToSection = (next) => {
-    setScrollDirection(next > activeSection ? "down" : "up")
-    setActiveSection(next)
-  }
-
   const pickFile = (file) => setSelectedFile(file)
 
   const openFile = () => {
@@ -202,24 +177,20 @@ export default function Construction() {
   }
 
   return (
-    <section className="relative h-full w-full overflow-hidden text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(51,161,55,0.16),transparent_42%),radial-gradient(ellipse_at_bottom_right,rgba(247,185,40,0.12),transparent_36%)]" />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.045]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.7) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-        }}
-      />
-
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col px-3 pb-4 pt-[4.25rem] sm:px-5 sm:pt-20">
-        <div className="mb-3 flex flex-col gap-3 sm:mb-4 sm:flex-row sm:items-end sm:justify-between">
+    <section id="construction" className="relative px-4 py-16 text-white sm:px-6 sm:py-24">
+      <motion.div
+        className="relative z-10 mx-auto flex w-full max-w-6xl flex-col"
+        initial={{ opacity: 0, y: 36 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#f7b928]">
               Construction
             </p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-4xl">
               Plan, build, and price in one place
             </h2>
           </div>
@@ -246,13 +217,7 @@ export default function Construction() {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1">
-        <div
-          className="max-h-full overflow-y-auto rounded-2xl border border-white/10 bg-[#071018]/75 p-3 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-md touch-auto sm:p-4"
-          onWheel={holdSectionScroll}
-          onTouchStart={holdSectionScroll}
-          onTouchEnd={holdSectionScroll}
-        >
+        <div className="rounded-3xl border border-white/10 bg-[#071018]/75 p-3 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-md sm:p-5">
           {view === "plan" && (
             <PlanPanel
               imageIndex={planImage}
@@ -303,29 +268,7 @@ export default function Construction() {
             />
           )}
         </div>
-        </div>
-
-        <div className="mt-3 flex justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => goToSection(Math.max(0, activeSection - 1))}
-            disabled={activeSection <= 0}
-            aria-label="Previous section"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-40"
-          >
-            <FaArrowUp size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => goToSection(activeSection + 1)}
-            disabled={activeSection >= 2}
-            aria-label="Next section"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-40"
-          >
-            <FaArrowDown size={16} />
-          </button>
-        </div>
-      </div>
+      </motion.div>
     </section>
   )
 }

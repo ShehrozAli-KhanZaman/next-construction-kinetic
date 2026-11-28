@@ -12,7 +12,7 @@ const dropdownVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.3 } },
 }
 
-const LocationSelect = ({ onChange }) => {
+const LocationSelect = ({ onChange, className = "w-full max-w-[275px]" }) => {
   const [selectedLocation, setSelectedLocation] = useState(null)
 
   const handleAreaChange = (selectedOption) => {
@@ -27,8 +27,8 @@ const LocationSelect = ({ onChange }) => {
       variants={dropdownVariants}
       initial="hidden"
       animate="visible"
-      className="w-full max-w-[275px]">
-      <label className="block text-[12px] font-medium text-white mb-1">
+      className={className}>
+      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
         Location
       </label>
       <Select
@@ -36,33 +36,37 @@ const LocationSelect = ({ onChange }) => {
         value={selectedLocation}
         onChange={handleAreaChange}
         isClearable
-        placeholder="Select Location"
-        className="text-[12px] z-2000 text-white"
-        menuPortalTarget={document.body}
+        placeholder="Select location"
+        menuPosition="fixed"
+        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
         styles={{
           control: (provided, state) => ({
             ...provided,
-            backgroundColor: "transparent",
-            borderColor: state.isFocused ? "#4B5563" : "#4B5563",
+            backgroundColor: "rgba(12, 24, 36, 0.8)",
+            borderColor: state.isFocused ? "#33a137" : "rgba(255,255,255,0.15)",
             borderWidth: "1px",
-            borderRadius: " border border-white/20 rounded-md", //"0.375rem",
-            minHeight: "32px", // Decreased height
-            height: "35px", // Force height
+            borderRadius: "0.75rem",
+            minHeight: "42px",
+            height: "42px",
             padding: "0 4px",
             color: "white",
-            boxShadow: state.isFocused ? "0 0 0 1pxrgb(191, 202, 218)" : "none",
+            boxShadow: "none",
             "&:hover": {
-              borderColor: "white",
+              borderColor: "rgba(255,255,255,0.35)",
             },
+          }),
+          menuPortal: (provided) => ({
+            ...provided,
+            zIndex: 80,
           }),
           valueContainer: (provided) => ({
             ...provided,
-            height: "30px",
-            padding: "0 6px",
+            height: "40px",
+            padding: "0 8px",
           }),
           indicatorsContainer: (provided) => ({
             ...provided,
-            height: "30px",
+            height: "40px",
           }),
           input: (provided) => ({
             ...provided,
@@ -83,32 +87,30 @@ const LocationSelect = ({ onChange }) => {
           }),
           menu: (provided) => ({
             ...provided,
-            backgroundColor: "#1F2937",
-            borderRadius: "0.375rem",
-            border: "1px solid #4B5563",
-            zIndex: 2000,
+            backgroundColor: "#0c1824",
+            borderRadius: "0.9rem",
+            border: "1px solid rgba(255,255,255,0.12)",
+            overflow: "hidden",
+            boxShadow: "0 18px 50px rgba(0,0,0,0.45)",
+            zIndex: 80,
           }),
           menuList: (provided) => ({
             ...provided,
-            maxHeight: "200px",
+            maxHeight: "240px",
+            padding: "6px",
             overflowY: "auto",
-            scrollbarWidth: "auto",
-            scrollbarColor: "#6B7280 transparent", // gray-500
           }),
           option: (provided, state) => ({
             ...provided,
             backgroundColor: state.isSelected
-              ? "#374151"
+              ? "#33a137"
               : state.isFocused
-              ? "#4B5563"
-              : "#1F2937",
+              ? "rgba(255,255,255,0.08)"
+              : "transparent",
             color: "white",
-            fontSize: "12px",
-            "&:hover": {
-              backgroundColor: "#4B5563",
-            },
-            maxHeight: "150px",
-            overflowY: "auto",
+            fontSize: "13px",
+            borderRadius: "0.6rem",
+            cursor: "pointer",
           }),
           clearIndicator: (provided) => ({
             ...provided,

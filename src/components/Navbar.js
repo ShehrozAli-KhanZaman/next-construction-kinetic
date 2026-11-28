@@ -15,8 +15,7 @@ export default function NavBar() {
   const [scrolled, setScrolled] = useState(false)
   const [render, setRender] = useState(true)
   const { theme, toggleTheme } = useTheme()
-  const { activeSection, setActiveSection, setScrollDirection, setConstructionView } =
-    useActiveSection()
+  const { setConstructionView } = useActiveSection()
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -57,17 +56,24 @@ export default function NavBar() {
     visible: { opacity: 1, y: 0 },
   }
 
-  const handleNavClick = (index, view) => {
-    setScrollDirection(index >= activeSection ? "down" : "up")
-    if (view) setConstructionView(view)
-    setActiveSection(index)
+  const goToSection = (event, item) => {
     setNavbar(false)
+    if (item.view) setConstructionView(item.view)
+    if (!isHomePage || !item.href?.startsWith("/#")) return
+    event.preventDefault()
+    const hash = item.href.slice(2)
+    const id = hash === "layouts" ? "construction" : hash
+    if (hash === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" })
+      return
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
   const navItems = [
-    { name: "PROPERTIES", href: "/", section: 0 },
-    { name: "CONSTRUCTION", href: "/", section: 2, view: "plan" },
-    { name: "HOUSE LAYOUTS", href: "/", section: 2, view: "layouts" },
+    { name: "PROPERTIES", href: "/#home" },
+    { name: "CONSTRUCTION", href: "/#construction", view: "plan" },
+    { name: "HOUSE LAYOUTS", href: "/#layouts", view: "layouts" },
     // { name: "UAE CHAPTER", href: "/uae" },
     // { name: "LHR VERTICAL PROJECTS", href: "/vertical-projects" },
     { name: "CONTACT US", href: "https://wa.me/message/2HVNP5DPG5BOP1" },//"/contact"
@@ -80,14 +86,26 @@ export default function NavBar() {
       animate="visible"
       className="w-full">
       <nav
-        className={`w-full fixed top-0 left-0 right-0 z-30 transition-all duration-300 py-1 ${scrolled
-          ? "bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-md"
-          : "bg-transparent dark:bg-transparent py-2"
-          }`}>
+        className={`w-full fixed top-0 left-0 right-0 z-30 transition-all duration-500 py-1 ${
+          isHomePage
+            ? scrolled
+              ? "border-b border-white/10 bg-[#070b12]/75 py-1 backdrop-blur-xl"
+              : "bg-transparent py-2"
+            : scrolled
+              ? "bg-white/95 shadow-md backdrop-blur-md dark:bg-gray-900/95"
+              : "bg-transparent py-2"
+        }`}>
         <div className="justify-between px-4 mx-auto lg:max-w-7xl md:items-center md:flex md:px-8">
           {/* MOBILE MENU */}
           <div className="flex justify-between items-center md:hidden">
-            <Link href="/" onClick={() => handleNavClick(0)}>
+            <Link
+              href="/"
+              onClick={(event) => {
+                if (!isHomePage) return
+                event.preventDefault()
+                setNavbar(false)
+                window.scrollTo({ top: 0, behavior: "smooth" })
+              }}>
               <motion.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -103,10 +121,13 @@ export default function NavBar() {
             </Link>
 
             <button
-              className={`p-2 rounded-md text-primary dark:text-white outline-none focus:border-primary focus:border ${scrolled
-                ? "bg-primary/10 dark:bg-primary/20"
-                : "bg-white/20 dark:bg-gray-900/30"
-                }`}
+              className={`p-2 rounded-md outline-none ${
+                isHomePage
+                  ? "bg-white/10 text-white"
+                  : scrolled
+                    ? "bg-primary/10 text-primary dark:bg-primary/20 dark:text-white"
+                    : "bg-white/20 text-primary dark:bg-gray-900/30 dark:text-white"
+              }`}
               onClick={() => setNavbar(!navbar)}>
               {navbar ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -120,14 +141,14 @@ export default function NavBar() {
                 <motion.li key={item.name} variants={itemVariants}>
                   <Link
                     href={item.href || "#"}
-                    className={`text-[11px] hover:text-primary dark:hover:text-secondary font-medium relative group transition-colors duration-300 ${scrolled
-                      ? "text-gray-800 dark:text-gray-200"
-                      : "text-white"
-                      }`}
-                    onClick={() =>
-                      item.section !== undefined &&
-                      handleNavClick(item.section, item.view)
-                    }>
+                    className={`relative text-[11px] font-medium tracking-[0.14em] transition-colors duration-300 group ${
+                      isHomePage
+                        ? "text-white/75 hover:text-white"
+                        : scrolled
+                          ? "text-gray-800 hover:text-primary dark:text-gray-200"
+                          : "text-white hover:text-primary"
+                    }`}
+                    onClick={(event) => goToSection(event, item)}>
                     {item.name}
                     <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary dark:bg-secondary group-hover:w-full transition-all duration-300"></span>
                   </Link>
@@ -136,7 +157,14 @@ export default function NavBar() {
             </motion.ul>
 
             {/* CENTER LOGO */}
-            <Link href="/" onClick={() => handleNavClick(0)}>
+            <Link
+              href="/"
+              onClick={(event) => {
+                if (!isHomePage) return
+                event.preventDefault()
+                setNavbar(false)
+                window.scrollTo({ top: 0, behavior: "smooth" })
+              }}>
               <motion.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -157,14 +185,14 @@ export default function NavBar() {
                 <motion.li key={item.name} variants={itemVariants}>
                   <Link
                     href={item.href || "#"}
-                    className={`text-[11px] hover:text-primary dark:hover:text-secondary font-medium relative group transition-colors duration-300 ${scrolled
-                      ? "text-gray-800 dark:text-gray-200"
-                      : "text-white"
-                      }`}
-                    onClick={() =>
-                      item.section !== undefined &&
-                      handleNavClick(item.section, item.view)
-                    }>
+                    className={`relative text-[11px] font-medium tracking-[0.14em] transition-colors duration-300 group ${
+                      isHomePage
+                        ? "text-white/75 hover:text-white"
+                        : scrolled
+                          ? "text-gray-800 hover:text-primary dark:text-gray-200"
+                          : "text-white hover:text-primary"
+                    }`}
+                    onClick={(event) => goToSection(event, item)}>
                     {item.name}
                     <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary dark:bg-secondary group-hover:w-full transition-all duration-300"></span>
                   </Link>
@@ -176,7 +204,11 @@ export default function NavBar() {
           {/* MOBILE MENU DROPDOWN */}
           <div
             className={`md:hidden ${navbar
-              ? "block absolute left-0 right-0 top-[60px] bg-white dark:bg-gray-900 shadow-lg z-40"
+              ? `absolute left-0 right-0 top-[60px] z-40 block shadow-lg ${
+                  isHomePage
+                    ? "border-b border-white/10 bg-[#070b12]/95 backdrop-blur-xl"
+                    : "bg-white dark:bg-gray-900"
+                }`
               : "hidden"
               }`}>
             <motion.ul
@@ -190,14 +222,12 @@ export default function NavBar() {
                   className="text-xs text-center border-b border-gray-200 dark:border-gray-700 py-2">
                   <Link
                     href={item.href || "#"}
-                    className={`${scrolled
-                      ? "text-gray-800 dark:text-gray-200"
-                      : "text-gray-800 dark:text-gray-200"
-                      } hover:text-primary dark:hover:text-secondary font-medium transition-colors duration-300`}
-                    onClick={() => {
-                      if (item.section !== undefined)
-                        handleNavClick(item.section, item.view)
-                    }}>
+                    className={`${
+                      isHomePage
+                        ? "text-white/80 hover:text-white"
+                        : "text-gray-800 hover:text-primary dark:text-gray-200"
+                    } font-medium tracking-[0.12em] transition-colors duration-300`}
+                    onClick={(event) => goToSection(event, item)}>
                     {item.name}
                   </Link>
                 </motion.li>

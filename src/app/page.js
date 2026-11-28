@@ -1,117 +1,39 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 "use client"
 
-import { useEffect, useRef } from "react"
-import { AnimatePresence } from "framer-motion"
-import AnimatedSection from "@/components/AnimatedSection"
+import { useEffect } from "react"
+import { ToastContainer } from "react-toastify"
 import PropertySearch from "@/components/sections/PropertySearch"
 import Projects from "@/components/sections/Projects"
 import Construction from "@/components/sections/Construction"
-import { ToastContainer } from "react-toastify"
-import Background from "@/components/Background"
 import { useActiveSection } from "@/context/ActiveSectionContext"
 
 export default function Home() {
-  const containerRef = useRef(null)
-  const {
-    activeSection,
-    scrollDirection,
-    setActiveSection,
-    setScrollDirection,
-  } = useActiveSection()
-
-  const sections = [
-    { component: PropertySearch },
-    { component: Projects },
-    { component: Construction },
-    // { component: Contact },
-  ]
-
-  // Throttle function outside the useEffect to avoid redefinition
-  const throttle = (() => {
-    let lastScrollTime = 0
-    return () => {
-      const now = Date.now()
-      if (now - lastScrollTime < 800) return false
-      lastScrollTime = now
-      return true
-    }
-  })()
+  const { setConstructionView } = useActiveSection()
 
   useEffect(() => {
-    const container = containerRef.current
-    let touchStartY = 0
-
-    const handleWheel = (e) => {
-      e.preventDefault()
-      if (!throttle()) return
-
-      const newDirection = e.deltaY > 0 ? "down" : "up"
-      setScrollDirection(newDirection)
-
-      setActiveSection((prev) => {
-        const newSection = newDirection === "down" ? prev + 1 : prev - 1
-        return Math.max(0, Math.min(newSection, sections.length - 1))
-      })
-    }
-
-    const handleTouchStart = (e) => {
-      touchStartY = e.touches[0].clientY
-    }
-
-    const handleTouchEnd = (e) => {
-      const touchEndY = e.changedTouches[0].clientY
-      const deltaY = touchStartY - touchEndY
-
-      if (Math.abs(deltaY) < 50 || !throttle()) return
-
-      const newDirection = deltaY > 0 ? "down" : "up"
-      setScrollDirection(newDirection)
-
-      setActiveSection((prev) => {
-        const newSection = newDirection === "down" ? prev + 1 : prev - 1
-        return Math.max(0, Math.min(newSection, sections.length - 1))
-      })
-    }
-
-    if (container) {
-      // Add event listeners for mouse wheel and touch events
-      container.addEventListener("wheel", handleWheel, { passive: false })
-      container.addEventListener("touchstart", handleTouchStart, {
-        passive: true,
-      })
-      container.addEventListener("touchend", handleTouchEnd, { passive: true })
-    }
-
-    return () => {
-      if (container) {
-        // Cleanup event listeners
-        container.removeEventListener("wheel", handleWheel)
-        container.removeEventListener("touchstart", handleTouchStart)
-        container.removeEventListener("touchend", handleTouchEnd)
-      }
-    }
-  }, [sections.length, setActiveSection, setScrollDirection])
+    const hash = window.location.hash.replace("#", "")
+    if (!hash) return
+    if (hash === "layouts") setConstructionView("layouts")
+    const id = hash === "layouts" ? "construction" : hash
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
+    }, 80)
+    return () => window.clearTimeout(timer)
+  }, [setConstructionView])
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-full h-screen overflow-hidden touch-none">
+    <div className="relative min-h-screen bg-[#070b12] text-white">
       <ToastContainer />
-      <Background type="GLOBE" color={0x1a1a1a} />
-      <AnimatePresence mode="sync">
-        {sections.map((section, index) => {
-          const Component = section.component
-          return (
-            <AnimatedSection
-              key={index}
-              isActive={activeSection === index}
-              direction={scrollDirection}>
-              <Component />
-            </AnimatedSection>
-          )
-        })}
-      </AnimatePresence>
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -left-32 -top-24 h-[460px] w-[460px] rounded-full bg-[#33a137]/20 blur-[130px]" />
+        <div className="absolute bottom-[-80px] right-[-40px] h-[420px] w-[420px] rounded-full bg-[#f7b928]/10 blur-[140px]" />
+        <div className="home-grid absolute inset-0" />
+      </div>
+      <div className="relative z-10">
+        <PropertySearch />
+        <Projects />
+        <Construction />
+      </div>
     </div>
   )
 }

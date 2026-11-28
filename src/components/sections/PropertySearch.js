@@ -3,78 +3,69 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useRouter } from "next/navigation"
-import { locations } from "@/lib/location"
 import { toast } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
-import SelectableButtonGroup from "../ui/SelectableButtonGroup"
 import LocationSelect from "../LocationSelectProp"
-import { FaArrowDown, FaArrowUp } from "react-icons/fa"
-import { useActiveSection } from "@/context/ActiveSectionContext"
+
+const HERO_IMAGES = [
+  "/images/Maps/Kanal/DHA/E-DHA-1K-1.jpg",
+  "/images/Maps/Kanal/DHA/E-DHA-1K-2.jpg",
+  "/images/Maps/Kanal/DHA/E-DHA-1K-3.jpg",
+]
 
 const propertyTypes = ["Plot", "House"]
-
-const dropdownVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-}
+const PRICE_MIN = "0"
+const PRICE_MAX = "90000000000000000"
 
 const moreOptionsVariants = {
   hidden: { height: 0, opacity: 0 },
-  visible: { height: "auto", opacity: 1, transition: { duration: 0.3 } },
-  exit: { height: 0, opacity: 0, transition: { duration: 0.3 } },
+  visible: { height: "auto", opacity: 1, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+  exit: { height: 0, opacity: 0, transition: { duration: 0.25 } },
 }
 
-const rangeInputVariants = {
-  hidden: { opacity: 0, scale: 0.8 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.3 } },
-}
+const ease = [0.22, 1, 0.36, 1]
 
 export default function PropertySearch() {
   const router = useRouter()
-  const { activeSection, setActiveSection, setScrollDirection } = useActiveSection()
   const [showMoreOptions, setShowMoreOptions] = useState(false)
-  const [showMobileOptions, setShowMobileOptions] = useState(false)
   const [loading, setLoading] = useState(false)
   const [selectedId, setSelectedId] = useState(1)
   const [formData, setFormData] = useState({
     propertyType: "Plot",
     location: "",
     sizeRange: { min: "", max: "" },
-    priceRange: { min: "0", max: "90000000000000000" },
+    priceRange: { min: PRICE_MIN, max: PRICE_MAX },
   })
   const [displaySizeRange, setDisplaySizeRange] = useState({ min: "", max: "" })
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
-  const locationOptions = locations.map((loc) => ({ label: loc, value: loc }))
 
   const handleRangeChange = (range, field, value) => {
     if (range === "sizeRange") {
-      // Update display value (what user sees)
       setDisplaySizeRange((prev) => ({
         ...prev,
         [field]: value,
       }))
-      
-      // Convert marla to square feet and update form data (what gets saved)
+
       let convertedValue = value
       if (value) {
         convertedValue = (parseFloat(value) * 225).toString()
       }
-      
+
       setFormData((prev) => ({
         ...prev,
         [range]: { ...prev[range], [field]: convertedValue },
       }))
     } else {
-      // For other ranges (price), use the value as is
       setFormData((prev) => ({
         ...prev,
         [range]: { ...prev[range], [field]: value },
       }))
     }
   }
+
   const handleSearch = () => {
     setLoading(true)
     try {
@@ -84,14 +75,10 @@ export default function PropertySearch() {
           : "/properties/houses"
 
       if (selectedId === 2) {
-        path =
-          formData.propertyType === "Plot"
-            ? "/properties/rent"
-            : "/properties/rent"
+        path = "/properties/rent"
       }
 
       const params = []
-
       params.push(`type=${formData.propertyType}`)
 
       if (formData.propertyType === "Plot" && formData.location) {
@@ -100,24 +87,13 @@ export default function PropertySearch() {
         params.push(`house_location=${encodeURIComponent(formData.location)}`)
       }
 
-      if (formData.sizeRange.min) {
-        params.push(`min_size=${formData.sizeRange.min}`)
-      }
-      if (formData.sizeRange.max) {
-        params.push(`max_size=${formData.sizeRange.max}`)
-      }
-      if (formData.priceRange.min) {
-        params.push(`min_price=${formData.priceRange.min}`)
-      }
-      if (formData.priceRange.max) {
-        params.push(`max_price=${formData.priceRange.max}`)
-      }
+      if (formData.sizeRange.min) params.push(`min_size=${formData.sizeRange.min}`)
+      if (formData.sizeRange.max) params.push(`max_size=${formData.sizeRange.max}`)
+      if (formData.priceRange.min) params.push(`min_price=${formData.priceRange.min}`)
+      if (formData.priceRange.max) params.push(`max_price=${formData.priceRange.max}`)
+      params.push("pool=all")
 
-      params.push(`pool=all`)
-
-      const queryString = params.join("&")
-
-      router.push(`${path}?${queryString}`)
+      router.push(`${path}?${params.join("&")}`)
     } catch (error) {
       toast.error("Please Try Again!", {
         position: "top-center",
@@ -133,6 +109,7 @@ export default function PropertySearch() {
       setLoading(false)
     }
   }
+
   const handleOptionA = () =>
     new Promise(() => {
       setSelectedId(1)
@@ -154,385 +131,181 @@ export default function PropertySearch() {
     { id: 2, label: "RENT", onPress: handleOptionB },
     { id: 3, label: "PLOT FINDER", onPress: handleOptionC },
   ]
-  const handleFilterChange = (filter) => {
-    handleChange("location", filter)
-  }
 
-  const handlePrevSection = () => {
-    setScrollDirection("up")
-    setActiveSection((prev) => prev - 1)
-  }
-  const handleNextSection = () => {
-    setScrollDirection("down")
-    setActiveSection((prev) => prev + 1)
-  }
+  const fieldClass =
+    "w-full rounded-xl border border-white/15 bg-[#0c1824]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#33a137]"
+
+  const shownPrice = (field, hidden) =>
+    formData.priceRange[field] === hidden ? "" : formData.priceRange[field]
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden">
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center pt-16 md:pt-20 pb-15">
-        <motion.h1
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8 }}
-          className="text-xl md:text-xl font-bold text-center mb-5 text-white">
-          Find Your Property
-        </motion.h1>
+    <section id="home" className="relative flex min-h-[100svh] items-center px-4 pb-24 pt-28 sm:px-6">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease }}
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
+            Realtor MFI
+          </p>
+          <h1 className="mt-4 max-w-xl text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl">
+            Find the plot.
+            <span className="mt-1 block text-white/90">Build the home.</span>
+          </h1>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-white/65">
+            Search Lahore listings, open a plot on the map, or price the house you want built. One studio, from the file to the finish.
+          </p>
+          <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 text-sm">
+            {[
+              ["DHA · LDA", "Live listings"],
+              ["Plot map", "Area to number"],
+              ["Build", "Grey to finish"],
+            ].map(([title, detail]) => (
+              <div key={title} className="border-l border-[#f7b928]/50 pl-3">
+                <dt className="font-medium text-white">{title}</dt>
+                <dd className="mt-1 text-xs text-white/45">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-8 hidden max-w-lg grid-cols-3 gap-2 lg:grid">
+            {HERO_IMAGES.map((src, index) => (
+              <img
+                key={src}
+                src={src}
+                alt={`Realtor MFI house ${index + 1}`}
+                className="h-24 w-full rounded-xl object-cover ring-1 ring-white/10"
+              />
+            ))}
+          </div>
+        </motion.div>
 
-        <div className="bg-black flex justify-center items-center">
-          <SelectableButtonGroup buttons={buttons} initialSelectedId={1} />
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 36 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.95, delay: 0.12, ease }}
+          className="overflow-visible rounded-3xl border border-white/10 bg-[#0b121c]/80 p-4 shadow-[0_30px_90px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-5"
+        >
+          <div className="mb-1 h-px w-16 bg-[#f7b928]" />
+          <div className="mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-black/30 p-1">
+            {buttons.map((button) => {
+              const active = selectedId === button.id && button.id !== 3
+              return (
+                <button
+                  key={button.id}
+                  type="button"
+                  onClick={() => button.onPress()}
+                  className={`rounded-xl px-2 py-2.5 text-[11px] font-semibold tracking-wide transition sm:text-xs ${
+                    active
+                      ? "bg-[#33a137] text-white"
+                      : "text-white/70 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {button.label}
+                </button>
+              )
+            })}
+          </div>
 
-        {/* Mobile View */}
-        <div className="md:hidden w-full max-w-4xl bg-white/10 backdrop-blur-md rounded-lg p-5 mb-40">
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-white mb-1">
-                Property Type
-              </label>
+          <div className="mt-2 grid gap-3 sm:grid-cols-[140px_1fr]">
+            <label className="block">
+              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+                Type
+              </span>
               <select
                 value={formData.propertyType}
                 onChange={(e) => handleChange("propertyType", e.target.value)}
-                className="w-full px-3 py-2 bg-transparent border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary text-sm max-w-[275px]"
-                disabled={selectedId === 2}>
+                className={fieldClass}
+                disabled={selectedId === 2}
+              >
                 {propertyTypes.map((type) => (
-                  <option
-                    key={type}
-                    value={type}
-                    className="text-black text-sm">
+                  <option key={type} value={type} className="text-black">
                     {type}
                   </option>
                 ))}
               </select>
-            </div>
-
-            <LocationSelect onChange={handleFilterChange} />
-            {/* <div>
-              <label className="block text-xs font-medium text-white mb-1">
-                Location
-              </label>
-              <select
-                value={formData.location}
-                onChange={(e) => handleChange("location", e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary text-sm">
-                <option value="" className="text-black text-sm">
-                  Select Location
-                </option>
-                {locations.map((loc) => (
-                  <option key={loc} value={loc} className="text-black text-sm">
-                    {loc}
-                  </option>
-                ))}
-              </select>
-            </div> */}
-
-            <div className="text-left">
-              <motion.button
-                variants={dropdownVariants}
-                initial="hidden"
-                animate="visible"
-                onClick={() => setShowMobileOptions((v) => !v)}
-                className="text-[10.5px] text-white hover:text-primary transition-colors duration-200">
-                {showMobileOptions ? "🔼 Hide Options" : "🔽 More Options"}
-              </motion.button>
-            </div>
-
-            {showMobileOptions && (
-              <>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-white mb-1">
-                      Min Size (marla)
-                    </label>
-                    <input
-                      type="number"
-                      value={displaySizeRange.min}
-                      onChange={(e) =>
-                        handleRangeChange("sizeRange", "min", e.target.value)
-                      }
-                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                      placeholder="Min marla"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-white mb-1">
-                      Max Size (marla)
-                    </label>
-                    <input
-                      type="number"
-                      value={displaySizeRange.max}
-                      onChange={(e) =>
-                        handleRangeChange("sizeRange", "max", e.target.value)
-                      }
-                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                      placeholder="Max marla"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-white mb-1">
-                      Min Price
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.priceRange.min}
-                      onChange={(e) =>
-                        handleRangeChange("priceRange", "min", e.target.value)
-                      }
-                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                      placeholder="Min price"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-white mb-1">
-                      Max Price
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.priceRange.max}
-                      onChange={(e) =>
-                        handleRangeChange("priceRange", "max", e.target.value)
-                      }
-                      className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                      placeholder="Max price"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div className="flex justify-center">
-              <button
-                onClick={handleSearch}
-                disabled={loading}
-                className="animated-hover-btn flex self-center justify-center items-center px-6 py-2 text-sm bg-[#33a137] text-white rounded-lg hover:bg-[#f7b928] transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
-                {loading ? (
-                  <div className="flex items-center gap-2">
-                    <div className="animate-spin rounded-full h-2 w-2 border-t-2 border-b-2 border-white"></div>
-                    <span>finding...</span>
-                  </div>
-                ) : (
-                  <span>Find</span>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop View */}
-        <div className="hidden md:block w-full max-w-lg bg-white/10 backdrop-blur-md rounded-lg p-4 mb-40">
-          <div className="flex items-center gap-5">
-            <motion.div
-              variants={dropdownVariants}
-              initial="hidden"
-              animate="visible"
-              className="w-[20%]">
-              <label className="block text-xs font-medium text-white mb-1">
-                Property Type
-              </label>
-              <select
-                value={formData.propertyType}
-                onChange={(e) => handleChange("propertyType", e.target.value)}
-                className="w-full px-3 py-2 bg-transparent border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary text-[12px]"
-                disabled={selectedId === 2}>
-                {propertyTypes.map((type) => (
-                  <option
-                    key={type}
-                    value={type}
-                    className="text-black text-[12px]">
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </motion.div>
-            <LocationSelect onChange={handleFilterChange} />
-            {/* <motion.div
-              variants={dropdownVariants}
-              initial="hidden"
-              animate="visible">
-              <label className="block text-xs font-medium text-white mb-1">
-                Location
-              </label>
-              <select
-                value={formData.location}
-                onChange={(e) => handleChange("location", e.target.value)}
-                className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary text-[12px]">
-                <option value="" className="text-black text-[12px]">
-                  Select Location
-                </option>
-                {locations.map((loc) => (
-                  <option
-                    key={loc}
-                    value={loc}
-                    className="text-black text-[12px]">
-                    {loc}
-                  </option>
-                ))}
-              </select>
-            </motion.div> */}
-            <button
-              onClick={handleSearch}
-              disabled={loading}
-              className="animated-hover-btn flex self-end justify-center items-center px-6 py-2 text-sm bg-[#33a137] text-white rounded-lg hover:bg-[#f7b928] transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
-              {loading ? (
-                <div className="flex items-center gap-2">
-                  <div className="animate-spin rounded-full h-2 w-2 border-t-2 border-b-2 border-white"></div>
-                  <span>finding...</span>
-                </div>
-              ) : (
-                <span>Find</span>
-              )}
-            </button>
+            </label>
+            <LocationSelect onChange={(value) => handleChange("location", value)} className="w-full min-w-0" />
           </div>
 
-          <div className="mt-2 text-left">
-            <motion.button
-              variants={dropdownVariants}
-              initial="hidden"
-              animate="visible"
-              onClick={() => setShowMoreOptions(!showMoreOptions)}
-              className="text-[10.5px] text-white hover:text-primary transition-colors duration-200">
-              {showMoreOptions ? "🔼 Hide Options" : "🔽 More Options"}
-            </motion.button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowMoreOptions((open) => !open)}
+            className="mt-3 text-xs text-white/55 transition hover:text-[#f7b928]"
+          >
+            {showMoreOptions ? "Hide size and price" : "Size and price"}
+          </button>
 
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {showMoreOptions && (
               <motion.div
                 variants={moreOptionsVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                className="mt-4">
-                <div className="flex items-center gap-4">
-                  <motion.div
-                    variants={rangeInputVariants}
-                    initial="hidden"
-                    animate="visible">
-                    <label className="block text-[11px] font-medium text-white mb-1">
-                      Min Size (marla)
+                className="overflow-hidden"
+              >
+                <div className="grid grid-cols-2 gap-3 pt-3">
+                  {[
+                    ["Min size", "min", "Marla"],
+                    ["Max size", "max", "Marla"],
+                  ].map(([label, field, placeholder]) => (
+                    <label key={field} className="block">
+                      <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+                        {label}
+                      </span>
+                      <input
+                        type="number"
+                        value={displaySizeRange[field]}
+                        onChange={(e) => handleRangeChange("sizeRange", field, e.target.value)}
+                        className={fieldClass}
+                        placeholder={placeholder}
+                      />
                     </label>
+                  ))}
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+                      Min price
+                    </span>
                     <input
                       type="number"
-                      value={displaySizeRange.min}
-                      onChange={(e) =>
-                        handleRangeChange("sizeRange", "min", e.target.value)
-                      }
-                      className="w-full p-2 text-[12px] bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-primary focus:border-transparent"
-                      placeholder="Min marla"
+                      value={shownPrice("min", PRICE_MIN)}
+                      onChange={(e) => handleRangeChange("priceRange", "min", e.target.value || PRICE_MIN)}
+                      className={fieldClass}
+                      placeholder="PKR"
                     />
-                  </motion.div>
-                  <motion.div
-                    variants={rangeInputVariants}
-                    initial="hidden"
-                    animate="visible">
-                    <label className="block text-[11px] font-medium text-white mb-1">
-                      Max Size (marla)
-                    </label>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+                      Max price
+                    </span>
                     <input
                       type="number"
-                      value={displaySizeRange.max}
-                      onChange={(e) =>
-                        handleRangeChange("sizeRange", "max", e.target.value)
-                      }
-                      className="w-full p-2 text-[12px] bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-primary focus:border-transparent"
-                      placeholder="Max marla"
+                      value={shownPrice("max", PRICE_MAX)}
+                      onChange={(e) => handleRangeChange("priceRange", "max", e.target.value || PRICE_MAX)}
+                      className={fieldClass}
+                      placeholder="PKR"
                     />
-                  </motion.div>
-                  <motion.div
-                    variants={rangeInputVariants}
-                    initial="hidden"
-                    animate="visible">
-                    <label className="block text-[11px] font-medium text-white mb-1">
-                      Min Price
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.priceRange.min}
-                      onChange={(e) =>
-                        handleRangeChange("priceRange", "min", e.target.value)
-                      }
-                      className="w-full p-2 text-[12px] bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-primary focus:border-transparent"
-                      placeholder="Min"
-                    />
-                  </motion.div>
-                  <motion.div
-                    variants={rangeInputVariants}
-                    initial="hidden"
-                    animate="visible">
-                    <label className="block text-[11px] font-medium text-white mb-1">
-                      Max Price
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.priceRange.max}
-                      onChange={(e) =>
-                        handleRangeChange("priceRange", "max", e.target.value)
-                      }
-                      className="w-full p-2 text-[12px] bg-white/10 border border-white/20 rounded-lg text-white focus:ring-2 focus:ring-primary focus:border-transparent"
-                      placeholder="Max"
-                    />
-                  </motion.div>
+                  </label>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
 
-        {/* Navigation Buttons */}
-        <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 flex gap-4 z-50">
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleNextSection}
-            className="flex items-center justify-center w-12 h-12 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors shadow-lg"
-            aria-label="Scroll to next section"
+          <button
+            type="button"
+            onClick={handleSearch}
+            disabled={loading}
+            className="mt-4 w-full rounded-xl bg-[#33a137] py-3 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <FaArrowDown size={22} />
-          </motion.button>
-        </div>
+            {loading ? "Finding…" : "Find"}
+          </button>
+        </motion.div>
       </div>
+
+      <a href="#projects" className="home-scroll absolute bottom-6 left-1/2 -translate-x-1/2" aria-label="Scroll to featured project">
+        <span />
+      </a>
     </section>
   )
-}
-
-const customStyles = {
-  control: (base, state) => ({
-    ...base,
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
-    borderColor: "rgba(255, 255, 255, 0.2)",
-    borderRadius: "0.375rem",
-    padding: "2px 6px",
-    fontSize: "12px",
-    color: "white",
-    boxShadow: state.isFocused ? "0 0 0 2px var(--tw-ring-color)" : "none",
-    "&:hover": {
-      borderColor: "rgba(255, 255, 255, 0.4)",
-    },
-  }),
-  menu: (base) => ({
-    ...base,
-    zIndex: 2000,
-    backgroundColor: "white",
-    color: "black",
-    fontSize: "12px",
-  }),
-  option: (base, state) => ({
-    ...base,
-    backgroundColor: state.isFocused ? "#f0f0f0" : "white",
-    color: "black",
-    fontSize: "12px",
-    cursor: "pointer",
-  }),
-  singleValue: (base) => ({
-    ...base,
-    color: "white",
-    fontSize: "12px",
-  }),
-  placeholder: (base) => ({
-    ...base,
-    color: "white",
-    fontSize: "12px",
-  }),
 }
