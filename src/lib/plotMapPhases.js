@@ -2,6 +2,7 @@ export const MAP_MIN_ZOOM = 2
 export const MAP_MAX_ZOOM = 19.5
 export const MAP_OVERVIEW_ZOOM = 11
 export const MAP_CLOSE_ZOOM = 18
+export const MAP_BLOCK_ZOOM = 16
 export const MAP_AREA_ZOOM = 12.4
 
 export const PLOT_MAP_PHASES = [

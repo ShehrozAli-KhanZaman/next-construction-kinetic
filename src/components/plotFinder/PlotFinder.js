@@ -47,6 +47,7 @@ export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo 
   const [loadingDetail, setLoadingDetail] = useState(false)
   const [error, setError] = useState(null)
   const [showNearby, setShowNearby] = useState(false)
+  const [blockFocus, setBlockFocus] = useState(null)
   const backHref = safeReturnPath(returnTo)
 
   useEffect(() => {
@@ -153,6 +154,7 @@ export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo 
   function selectArea(value) {
     setArea(value)
     setBlock("")
+    setBlockFocus(null)
     setPlotSearch("")
     setPlotQuery("")
     setPage(null)
@@ -160,6 +162,30 @@ export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo 
     setCurrentPage(1)
     setPlotMenuOpen(false)
   }
+
+  useEffect(() => {
+    if (!area || !block) return
+    const controller = new AbortController()
+    fetchPlotMapPlots({ area, block, page: 1, limit: 20 }, controller.signal)
+      .then(async (data) => {
+        if (controller.signal.aborted) return
+        const plots = data.plots_page?.plots || []
+        const target = plots.find((plot) => plot.has_location) || plots[0]
+        if (!target) return
+        const detailData = await fetchPlotMapDetail(target.plot_id, controller.signal)
+        if (controller.signal.aborted) return
+        const plot = detailData.plot
+        if (plot?.latitude == null || plot?.longitude == null) return
+        setBlockFocus({
+          latitude: Number(plot.latitude),
+          longitude: Number(plot.longitude),
+        })
+      })
+      .catch((reason) => {
+        if (controller.signal.aborted || reason?.name === "AbortError") return
+      })
+    return () => controller.abort()
+  }, [area, block])
 
   function selectBlock(value) {
     setBlock(value)
@@ -215,13 +241,14 @@ export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo 
       <GooglePlotMap
         className="absolute inset-0 h-full w-full"
         selected={selected}
-        focusArea={selected ? undefined : area || undefined}
+        focusArea={selected || blockFocus ? undefined : area || undefined}
+        focusPoint={selected ? null : blockFocus}
         listing={listing}
         showNearby={showNearby}
       />
 
       <div className="pointer-events-none absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-auto sm:left-4 sm:top-4 sm:w-[340px]">
-        <div className="pointer-events-auto rounded-2xl border border-white/15 bg-[#0e1628] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)] sm:p-3">
+        <div className="pointer-events-auto rounded-2xl border border-white/15 bg-[#0e1628]/92 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -317,7 +344,7 @@ export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo 
                 <ChevronDown size={16} className="shrink-0 text-white/70" />
               </button>
               {plotMenuOpen ? (
-                <div className="absolute z-50 mt-1 w-full rounded-xl border border-white/15 bg-[#0b1220] p-2 shadow-xl">
+                <div className="absolute z-50 mt-1 w-full rounded-xl border border-white/15 bg-[#0b1220]/95 p-2 shadow-xl backdrop-blur-md">
                   <input
                     aria-label="Search plot number"
                     placeholder="Search plot number"

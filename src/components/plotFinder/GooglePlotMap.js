@@ -5,6 +5,7 @@ import { Layers } from "lucide-react"
 import { fetchPlotMapMarkers } from "@/utils/plotMapApi"
 import {
   MAP_AREA_ZOOM,
+  MAP_BLOCK_ZOOM,
   MAP_CLOSE_ZOOM,
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
@@ -74,37 +75,37 @@ function googleDirectionsUrl(latitude, longitude) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${latitude},${longitude}`)}&travelmode=driving`
 }
 
+const MAP_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>'
+const DRIVE_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 3 3 10.5l7.1 2.4L12.5 20 21 3z"/></svg>'
+const COPY_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2zm2-2v2h6a2 2 0 0 1 2 2v8h2V5H10zM6 9v10h8V9H6z"/></svg>'
+
+function iconAction(tag, label, svg, title) {
+  const element = node(tag, "pf-plot-icon")
+  element.title = title
+  element.setAttribute("aria-label", title)
+  element.innerHTML = `${svg}<span>${label}</span>`
+  return element
+}
+
 function buildPlotCard(plot) {
   const place = [plot.area, plot.block].filter(Boolean).join(" · ")
   const card = node("div", "pf-plot-card")
-  card.append(
+  const meta = node("div", "pf-plot-card-meta")
+  meta.append(
     node("div", "pf-plot-card-place", place || "Area"),
-    node("div", "pf-plot-card-number", `Plot ${plot.plotNumber}`),
-    node("div", "pf-plot-card-size", plot.size || "Size not specified")
+    node("div", "pf-plot-card-size", plot.size || "")
   )
+  card.append(node("div", "pf-plot-card-number", `Plot ${plot.plotNumber}`), meta)
 
-  const open = node("a", "pf-plot-btn pf-plot-btn-primary", "Open in Google Maps")
+  const open = iconAction("a", "Maps", MAP_ICON, "Open in Google Maps")
   open.href = googleMapsUrl(plot.latitude, plot.longitude)
   open.target = "_blank"
   open.rel = "noreferrer"
 
-  const copy = node("button", "pf-plot-btn", "Copy coordinates")
-  copy.type = "button"
-  copy.addEventListener("click", (event) => {
-    event.preventDefault()
-    event.stopPropagation()
-    const value = `${plot.latitude}, ${plot.longitude}`
-    navigator.clipboard.writeText(value).then(
-      () => {
-        copy.textContent = "Copied"
-      },
-      () => {
-        copy.textContent = "Could not copy"
-      }
-    )
-  })
-
-  const navigate = node("button", "pf-plot-btn", "Navigate")
+  const navigate = iconAction("button", "Drive", DRIVE_ICON, "Get directions")
   navigate.type = "button"
   navigate.addEventListener("click", (event) => {
     event.preventDefault()
@@ -112,10 +113,25 @@ function buildPlotCard(plot) {
     window.open(googleDirectionsUrl(plot.latitude, plot.longitude), "_blank", "noopener,noreferrer")
   })
 
-  const row = node("div", "pf-plot-card-row")
-  row.append(copy, navigate)
+  const copy = iconAction("button", "Copy", COPY_ICON, "Copy coordinates")
+  copy.type = "button"
+  copy.addEventListener("click", (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    const label = copy.querySelector("span")
+    const value = `${plot.latitude}, ${plot.longitude}`
+    navigator.clipboard.writeText(value).then(
+      () => {
+        if (label) label.textContent = "Copied"
+      },
+      () => {
+        if (label) label.textContent = "Failed"
+      }
+    )
+  })
+
   const actions = node("div", "pf-plot-card-actions")
-  actions.append(open, row)
+  actions.append(open, navigate, copy)
   card.append(actions)
   return card
 }
@@ -130,6 +146,7 @@ export default function GooglePlotMap({
   className = "",
   selected = null,
   focusArea,
+  focusPoint = null,
   listing,
   showNearby = true,
   onUnavailable,
@@ -193,7 +210,7 @@ export default function GooglePlotMap({
           gestureHandling: "greedy",
         })
         mapRef.current = map
-        const info = new maps.InfoWindow({ disableAutoPan: true, maxWidth: 320 })
+        const info = new maps.InfoWindow({ disableAutoPan: true, maxWidth: 248 })
         let pinned = false
         let hideTimer = 0
         const closeCard = () => {
@@ -420,6 +437,14 @@ export default function GooglePlotMap({
       })
       return
     }
+    if (focusPoint?.latitude != null && focusPoint?.longitude != null) {
+      map.setOptions({
+        center: { lat: Number(focusPoint.latitude), lng: Number(focusPoint.longitude) },
+        zoom: MAP_BLOCK_ZOOM,
+        mapTypeId: satellite ? "hybrid" : "roadmap",
+      })
+      return
+    }
     if (focusArea) {
       const [lng, lat] = centerForArea(focusArea)
       map.setOptions({
@@ -428,7 +453,7 @@ export default function GooglePlotMap({
         mapTypeId: satellite ? "hybrid" : "roadmap",
       })
     }
-  }, [focusArea, ready, satellite, selectedKey])
+  }, [focusArea, focusPoint, ready, satellite, selectedKey])
 
   useEffect(() => {
     if (ready) syncRef.current()

@@ -539,7 +539,7 @@ img {
 
 .gm-style .gm-style-iw-c {
   padding: 0 !important;
-  border-radius: 18px !important;
+  border-radius: 12px !important;
 }
 
 .gm-style .gm-style-iw-d {
@@ -562,63 +562,82 @@ img {
 }
 
 .pf-pin-card-hint,
-.pf-plot-card-size {
-  margin-top: 4px;
-  font-size: 12.5px;
+.pf-plot-card-size,
+.pf-plot-card-place {
+  margin-top: 0;
+  font-size: 11px;
+  line-height: 1.2;
   color: #4b556d;
 }
 
 .pf-plot-card {
-  width: 272px;
-  padding: 16px 16px 14px;
+  width: 196px;
+  padding: 8px 8px 7px;
 }
 
-.pf-plot-card-place,
 .pf-plot-card-number {
+  font-size: 14px;
   font-weight: 700;
+  line-height: 1.2;
   color: #0a113b;
+}
+
+.pf-plot-card-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
 }
 
 .pf-plot-card-place {
-  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.pf-plot-card-number {
-  margin-top: 4px;
-  font-size: 20px;
+.pf-plot-card-size {
+  flex-shrink: 0;
+  font-weight: 600;
 }
 
 .pf-plot-card-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.pf-plot-card-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 6px;
 }
 
-.pf-plot-btn {
+.pf-plot-icon {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(10, 17, 59, 0.14);
+  gap: 1px;
+  min-height: 34px;
+  padding: 3px 2px 2px;
+  border-radius: 8px;
+  border: 1px solid rgba(10, 17, 59, 0.12);
   background: #f4f6fb;
   color: #0a113b;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
   text-decoration: none;
   cursor: pointer;
 }
 
-.pf-plot-btn-primary {
-  background: #0a113b;
-  border-color: #0a113b;
-  color: #fff;
+.pf-plot-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pf-plot-icon:first-child {
+  color: #1a73e8;
+}
+
+.pf-plot-icon:hover {
+  background: #e7eefc;
 }
