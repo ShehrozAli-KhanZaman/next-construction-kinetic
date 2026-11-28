@@ -188,6 +188,7 @@ export default function GooglePlotMap({
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: false,
+          zoomControlOptions: { position: maps.ControlPosition.RIGHT_BOTTOM },
           clickableIcons: false,
           gestureHandling: "greedy",
         })
@@ -456,7 +457,7 @@ export default function GooglePlotMap({
   }, [ready, showNearby])
 
   return (
-    <div className={`relative isolate ${className}`}>
+    <div className={`isolate h-full w-full ${className}`}>
       <div ref={containerRef} className="h-full w-full" aria-label="Plot map" />
       {failed ? (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-gray-800 px-6 text-center text-sm text-gray-200">

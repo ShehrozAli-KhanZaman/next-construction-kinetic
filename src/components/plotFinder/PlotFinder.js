@@ -1,6 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import {
   fetchPlotMapAreas,
@@ -26,6 +29,7 @@ function safeReturnPath(value) {
 }
 
 export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo }) {
+  const router = useRouter()
   const menuRef = useRef(null)
   const [areas, setAreas] = useState([])
   const [blocks, setBlocks] = useState([])
@@ -192,93 +196,116 @@ export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo 
       : null
 
   const fieldClass =
-    "w-full h-11 px-3 bg-gray-800 border border-gray-600 rounded-md text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#33a137] disabled:opacity-50"
+    "h-10 w-full appearance-none rounded-xl border border-white/15 bg-[#1c2838] px-3 pr-9 text-sm text-white outline-none transition focus:border-[#33a137] focus:ring-2 focus:ring-[#33a137]/70 disabled:cursor-not-allowed disabled:opacity-50 sm:h-11"
+
+  function goBack() {
+    if (backHref) {
+      window.location.href = backHref
+      return
+    }
+    if (window.history.length > 1) {
+      router.back()
+      return
+    }
+    router.push("/")
+  }
 
   return (
-    <div className="min-h-screen bg-gray-900 pt-20 pb-10 px-3">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-[#f7b928]">Plot lookup</p>
-            <h1 className="text-xl font-semibold text-white">Find a plot on the map</h1>
-            <p className="mt-1 text-sm text-gray-300">
-              Choose an area and block, then search by plot number.
-            </p>
-          </div>
+    <div className="fixed inset-0 z-40 bg-gray-900">
+      <GooglePlotMap
+        className="absolute inset-0 h-full w-full"
+        selected={selected}
+        focusArea={selected ? undefined : area || undefined}
+        listing={listing}
+        showNearby={showNearby}
+      />
+
+      <div className="pointer-events-none absolute inset-x-2 top-2 z-30 flex flex-col gap-2 sm:inset-x-auto sm:left-4 sm:top-4 sm:w-[340px]">
+        <div className="pointer-events-auto rounded-2xl border border-white/15 bg-[#0e1628] p-2 shadow-[0_16px_40px_rgba(0,0,0,0.35)] sm:p-3">
           <div className="flex items-center gap-2">
-            {backHref ? (
-              <button
-                type="button"
-                onClick={() => {
-                  window.location.href = backHref
-                }}
-                className="inline-flex h-11 items-center gap-1 rounded-md border border-gray-600 px-3 text-sm text-white hover:bg-gray-800">
-                <ChevronLeft size={16} /> Back
-              </button>
-            ) : null}
             <button
               type="button"
-              role="switch"
-              aria-checked={showNearby}
-              onClick={() => setShowNearby((value) => !value)}
-              className="inline-flex h-11 items-center gap-2 rounded-md border border-gray-600 bg-gray-800 px-3 text-sm text-white">
-              Nearby plots
-              <span
-                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-                  showNearby ? "bg-[#33a137]" : "bg-gray-600"
-                }`}>
-                <span
-                  className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${
-                    showNearby ? "left-4" : "left-0.5"
-                  }`}
-                />
-              </span>
+              onClick={goBack}
+              className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full border border-white/15 bg-[#1c2838] px-2 text-xs text-white hover:bg-[#243246] sm:h-9 sm:px-3 sm:text-sm">
+              <ChevronLeft size={15} /> 
             </button>
+            <Link href="/" className="inline-flex min-w-0 shrink" aria-label="Realtor MFI home">
+              <Image
+                src="/images/Logo/RealtorMfiNew.png"
+                alt="Realtor MFI"
+                width={168}
+                height={44}
+                priority
+                className="h-8 w-auto sm:h-9"
+              />
+            </Link>
+            {detail ? (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showNearby}
+                aria-label="Nearby plots"
+                onClick={() => setShowNearby((value) => !value)}
+                className="ml-auto inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#1c2838] px-1.5 text-[10px] text-white sm:h-9 sm:gap-2 sm:px-2.5 sm:text-xs">
+                <span className="max-w-[52px] leading-none sm:max-w-none">Nearby</span>
+                <span
+                  className={`relative h-4 w-7 shrink-0 rounded-full transition-colors sm:h-5 sm:w-9 ${
+                    showNearby ? "bg-[#33a137]" : "bg-white/25"
+                  }`}>
+                  <span
+                    className={`absolute top-0.5 size-3 rounded-full bg-white shadow transition-all sm:size-4 ${
+                      showNearby ? "left-3.5 sm:left-4" : "left-0.5"
+                    }`}
+                  />
+                </span>
+              </button>
+            ) : null}
           </div>
-        </div>
 
-        {error ? (
-          <div role="alert" className="mb-4 rounded-md border border-red-800 bg-red-950/40 px-4 py-3 text-sm text-red-200">
-            {error}
-          </div>
-        ) : null}
-
-        <div className="rounded-lg bg-gray-800 p-4 shadow-sm md:p-5">
-          <div className="grid gap-4 md:grid-cols-3">
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-gray-300">Area</span>
-              <select
-                className={fieldClass}
-                value={area}
-                disabled={loadingAreas || areas.length === 0}
-                onChange={(event) => selectArea(event.target.value)}>
-                <option value="">{loadingAreas ? "Loading areas…" : "Select an area"}</option>
-                {areas.map((item) => (
-                  <option key={item.area} value={item.area}>
-                    {item.area}
+          <div className="mt-2 flex flex-wrap items-end gap-2 sm:mt-3 sm:flex-col sm:items-stretch">
+            <label className="min-w-[46%] flex-1 sm:w-full">
+              <span className="relative block">
+                <select
+                  aria-label="Area"
+                  className={fieldClass}
+                  value={area}
+                  disabled={loadingAreas || areas.length === 0}
+                  onChange={(event) => selectArea(event.target.value)}>
+                  <option value="" className="text-black">
+                    {loadingAreas ? "Loading areas…" : "Select an area"}
                   </option>
-                ))}
-              </select>
+                  {areas.map((item) => (
+                    <option key={item.area} value={item.area} className="text-black">
+                      {item.area}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/70" />
+              </span>
             </label>
 
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-gray-300">Block</span>
-              <select
-                className={fieldClass}
-                value={block}
-                disabled={!area || loadingBlocks || blocks.length === 0}
-                onChange={(event) => selectBlock(event.target.value)}>
-                <option value="">{loadingBlocks ? "Loading blocks…" : "Select a block"}</option>
-                {blocks.map((item) => (
-                  <option key={item.block} value={item.block}>
-                    {item.block}
+            <label className="min-w-[46%] flex-1 sm:w-full">
+              <span className="relative block">
+                <select
+                  aria-label="Block"
+                  className={fieldClass}
+                  value={block}
+                  disabled={!area || loadingBlocks || blocks.length === 0}
+                  onChange={(event) => selectBlock(event.target.value)}>
+                  <option value="" className="text-black">
+                    {loadingBlocks ? "Loading blocks…" : "Select a block"}
                   </option>
-                ))}
-              </select>
+                  {blocks.map((item) => (
+                    <option key={item.block} value={item.block} className="text-black">
+                      {item.block}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/70" />
+              </span>
             </label>
 
-            <div className="relative" ref={menuRef}>
-              <span className="mb-1 block text-xs font-medium text-gray-300">Plot number</span>
+            <div className="relative min-w-full flex-1 sm:w-full" ref={menuRef}>
               <button
                 type="button"
                 disabled={!block}
@@ -287,62 +314,62 @@ export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo 
                 <span className="truncate">
                   {detail ? plotLabel(detail) : block ? "Select a plot number" : "Choose a block first"}
                 </span>
-                <ChevronDown size={16} className="shrink-0 text-gray-400" />
+                <ChevronDown size={16} className="shrink-0 text-white/70" />
               </button>
               {plotMenuOpen ? (
-                <div className="absolute z-30 mt-1 w-full rounded-md border border-gray-600 bg-gray-900 p-2 shadow-xl">
+                <div className="absolute z-50 mt-1 w-full rounded-xl border border-white/15 bg-[#0b1220] p-2 shadow-xl">
                   <input
                     aria-label="Search plot number"
                     placeholder="Search plot number"
                     value={plotSearch}
                     onChange={(event) => setPlotSearch(event.target.value)}
                     autoFocus
-                    className="w-full rounded-md border border-gray-600 bg-gray-800 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#33a137]"
+                    className="w-full rounded-lg border border-white/15 bg-[#1c2838] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-[#33a137]"
                   />
                   <div className="mt-2 max-h-72 overflow-y-auto">
                     {loadingPlots ? (
-                      <p className="px-2 py-6 text-center text-sm text-gray-400">Loading plots…</p>
+                      <p className="px-2 py-6 text-center text-sm text-white/60">Loading plots…</p>
                     ) : page?.plots?.length ? (
                       page.plots.map((plot) => (
                         <button
                           key={plot.plot_id}
                           type="button"
-                          className="flex w-full flex-col rounded px-2 py-2 text-left hover:bg-gray-800"
+                          className="flex w-full flex-col rounded-lg px-2 py-2 text-left hover:bg-white/10"
                           onClick={() => {
                             setPlotMenuOpen(false)
                             void selectPlot(plot)
                           }}>
                           <span className="text-sm font-medium text-white">{plotLabel(plot)}</span>
                           {plot.same_number_count > 1 ? (
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-white/55">
                               {plot.same_number_count} records share this number
                             </span>
                           ) : null}
                         </button>
                       ))
                     ) : (
-                      <p className="px-2 py-6 text-center text-sm text-gray-400">
+                      <p className="px-2 py-6 text-center text-sm text-white/60">
                         No plots match this number.
                       </p>
                     )}
                   </div>
                   {page && page.metadata?.total_pages > 1 ? (
-                    <div className="mt-2 flex items-center justify-between border-t border-gray-700 pt-2">
+                    <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
                       <button
                         type="button"
                         disabled={page.metadata.current_page <= 1}
                         onClick={() => setCurrentPage((value) => Math.max(1, value - 1))}
-                        className="inline-flex items-center text-xs text-gray-200 disabled:opacity-40">
+                        className="inline-flex items-center text-xs text-white disabled:opacity-40">
                         <ChevronLeft size={14} /> Previous
                       </button>
-                      <span className="text-xs text-gray-400">
+                      <span className="text-xs text-white/55">
                         {page.metadata.current_page} / {page.metadata.total_pages}
                       </span>
                       <button
                         type="button"
                         disabled={!page.metadata.has_more}
                         onClick={() => setCurrentPage((value) => value + 1)}
-                        className="inline-flex items-center text-xs text-gray-200 disabled:opacity-40">
+                        className="inline-flex items-center text-xs text-white disabled:opacity-40">
                         Next <ChevronRight size={14} />
                       </button>
                     </div>
@@ -351,33 +378,28 @@ export default function PlotFinder({ plotId: requestedPlotId, listing, returnTo 
               ) : null}
             </div>
           </div>
-
-          {loadingDetail ? (
-            <p className="mt-4 text-sm text-gray-300">Loading plot details…</p>
-          ) : detail?.is_approximate_location ? (
-            <div className="mt-4 flex gap-3 rounded-md border border-amber-700 bg-amber-950/40 p-3 text-sm text-amber-100">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              <p>
-                Approximate location, shared by {detail.coord_shared_count ?? "multiple"} plots.
-                Use the marker as a guide, not a boundary survey.
-              </p>
-            </div>
-          ) : null}
-
-          {!loadingAreas && areas.length === 0 && !error ? (
-            <p className="mt-4 text-sm text-gray-300">
-              No plot-map data is available yet.
-            </p>
-          ) : (
-            <GooglePlotMap
-              className="mt-4 h-[70vh] min-h-[420px] w-full overflow-hidden rounded-lg border border-gray-700"
-              selected={selected}
-              focusArea={selected ? undefined : area || undefined}
-              listing={listing}
-              showNearby={showNearby}
-            />
-          )}
         </div>
+
+        {error ? (
+          <div role="alert" className="pointer-events-auto rounded-xl border border-red-800 bg-red-950/85 px-3 py-2 text-sm text-red-100">
+            {error}
+          </div>
+        ) : null}
+        {loadingDetail ? (
+          <p className="pointer-events-none text-sm text-white drop-shadow">Loading plot details…</p>
+        ) : detail?.is_approximate_location ? (
+          <div className="pointer-events-auto flex gap-2 rounded-xl border border-amber-700 bg-amber-950/85 p-2 text-sm text-amber-100">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <p>
+              Approximate location, shared by {detail.coord_shared_count ?? "multiple"} plots.
+            </p>
+          </div>
+        ) : null}
+        {!loadingAreas && areas.length === 0 && !error ? (
+          <p className="pointer-events-none text-sm text-white drop-shadow">
+            No plot-map data is available yet.
+          </p>
+        ) : null}
       </div>
     </div>
   )

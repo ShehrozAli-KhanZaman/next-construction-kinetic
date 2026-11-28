@@ -11,8 +11,9 @@ export default function ConditionalLayout({ children }) {
     const isAdminRoute = pathname?.startsWith('/protected-real-exchange-admin-panel-v01');
     const isPrivacyPolicyRoute = pathname?.startsWith('/privacy-policy');
     const isMapRoute = pathname?.startsWith('/map');
+    const isPlotFinder = pathname?.startsWith('/plot-finder');
 
-    if (isAdminRoute || isPrivacyPolicyRoute || isMapRoute) {
+    if (isAdminRoute || isPrivacyPolicyRoute || isMapRoute || isPlotFinder) {
         // For admin routes, only render children without navbar and floating button
         return <>{children}</>;
     }
