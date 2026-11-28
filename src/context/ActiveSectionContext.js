@@ -9,6 +9,7 @@ const ActiveSectionContext = React.createContext()
 export const ActiveSectionProvider = ({ children }) => {
   const [activeSection, setActiveSection] = useState(0)
   const [scrollDirection, setScrollDirection] = useState("down")
+  const [constructionView, setConstructionView] = useState("plan")
 
   return (
     <ActiveSectionContext.Provider
@@ -17,6 +18,8 @@ export const ActiveSectionProvider = ({ children }) => {
         setActiveSection,
         scrollDirection,
         setScrollDirection,
+        constructionView,
+        setConstructionView,
       }}>
       {children}
     </ActiveSectionContext.Provider>

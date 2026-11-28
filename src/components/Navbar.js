@@ -15,7 +15,8 @@ export default function NavBar() {
   const [scrolled, setScrolled] = useState(false)
   const [render, setRender] = useState(true)
   const { theme, toggleTheme } = useTheme()
-  const { setActiveSection, setScrollDirection } = useActiveSection()
+  const { activeSection, setActiveSection, setScrollDirection, setConstructionView } =
+    useActiveSection()
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -56,16 +57,17 @@ export default function NavBar() {
     visible: { opacity: 1, y: 0 },
   }
 
-  const handleNavClick = (index) => {
-    setScrollDirection(index > 0 ? "down" : "up")
+  const handleNavClick = (index, view) => {
+    setScrollDirection(index >= activeSection ? "down" : "up")
+    if (view) setConstructionView(view)
     setActiveSection(index)
-    setNavbar((p) => false)
+    setNavbar(false)
   }
 
   const navItems = [
     { name: "PROPERTIES", href: "/", section: 0 },
-    { name: "CONSTRUCTION", href: "/", section: 3 },
-    { name: "HOUSE LAYOUTS  ", href: "/", section: 4 },
+    { name: "CONSTRUCTION", href: "/", section: 2, view: "plan" },
+    { name: "HOUSE LAYOUTS", href: "/", section: 2, view: "layouts" },
     // { name: "UAE CHAPTER", href: "/uae" },
     // { name: "LHR VERTICAL PROJECTS", href: "/vertical-projects" },
     { name: "CONTACT US", href: "https://wa.me/message/2HVNP5DPG5BOP1" },//"/contact"
@@ -123,7 +125,8 @@ export default function NavBar() {
                       : "text-white"
                       }`}
                     onClick={() =>
-                      item.section !== undefined && handleNavClick(item.section)
+                      item.section !== undefined &&
+                      handleNavClick(item.section, item.view)
                     }>
                     {item.name}
                     <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary dark:bg-secondary group-hover:w-full transition-all duration-300"></span>
@@ -159,7 +162,8 @@ export default function NavBar() {
                       : "text-white"
                       }`}
                     onClick={() =>
-                      item.section !== undefined && handleNavClick(item.section)
+                      item.section !== undefined &&
+                      handleNavClick(item.section, item.view)
                     }>
                     {item.name}
                     <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary dark:bg-secondary group-hover:w-full transition-all duration-300"></span>
@@ -192,7 +196,7 @@ export default function NavBar() {
                       } hover:text-primary dark:hover:text-secondary font-medium transition-colors duration-300`}
                     onClick={() => {
                       if (item.section !== undefined)
-                        handleNavClick(item.section)
+                        handleNavClick(item.section, item.view)
                     }}>
                     {item.name}
                   </Link>
