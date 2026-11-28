@@ -60,6 +60,7 @@ const TableHeader = ({ sortConfig, handleSort, searchParams }) => {
           )}
         </div>
       </th>
+      <th className="px-4 py-1 text-center">Location</th>
       <th className="px-4 py-1 text-center">
         <div className="flex items-center justify-center gap-2">
           <span

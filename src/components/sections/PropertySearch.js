@@ -144,15 +144,15 @@ export default function PropertySearch() {
       handleChange("propertyType", "House")
     })
 
-  const handleOptionC = () =>
-    new Promise((resolve) => {
-      console.log("Option C selected")
-      setTimeout(resolve, 1000)
-    })
+  const handleOptionC = () => {
+    router.push("/plot-finder")
+    return Promise.resolve()
+  }
 
   const buttons = [
     { id: 1, label: "BUY", onPress: handleOptionA },
     { id: 2, label: "RENT", onPress: handleOptionB },
+    { id: 3, label: "PLOT FINDER", onPress: handleOptionC },
   ]
   const handleFilterChange = (filter) => {
     handleChange("location", filter)

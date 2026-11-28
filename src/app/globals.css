@@ -486,3 +486,139 @@ img {
   border-radius: 4px;
   padding: 4px;
 }
+
+.pf-map-hit {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pf-map-hit-pin {
+  width: 28px;
+  height: 40px;
+}
+
+.pf-location-pin {
+  display: block;
+  width: 26px;
+  height: 38px;
+  color: #c62828;
+  filter: drop-shadow(0 4px 6px rgba(10, 17, 59, 0.35));
+  pointer-events: none;
+}
+
+.pf-map-pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #1a73e8;
+  border: 1.5px solid #fff;
+  box-shadow: 0 1px 3px rgba(26, 115, 232, 0.45);
+  pointer-events: none;
+}
+
+.pf-phase-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #0a113b;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 8px 18px rgba(10, 17, 59, 0.32);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gm-style .gm-style-iw-c {
+  padding: 0 !important;
+  border-radius: 18px !important;
+}
+
+.gm-style .gm-style-iw-d {
+  overflow: hidden !important;
+}
+
+.gm-style .gm-style-iw-chr {
+  display: none;
+}
+
+.pf-pin-card {
+  min-width: 168px;
+  padding: 12px 14px 13px;
+}
+
+.pf-pin-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0a113b;
+}
+
+.pf-pin-card-hint,
+.pf-plot-card-size {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: #4b556d;
+}
+
+.pf-plot-card {
+  width: 272px;
+  padding: 16px 16px 14px;
+}
+
+.pf-plot-card-place,
+.pf-plot-card-number {
+  font-weight: 700;
+  color: #0a113b;
+}
+
+.pf-plot-card-place {
+  font-size: 13px;
+}
+
+.pf-plot-card-number {
+  margin-top: 4px;
+  font-size: 20px;
+}
+
+.pf-plot-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pf-plot-card-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pf-plot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(10, 17, 59, 0.14);
+  background: #f4f6fb;
+  color: #0a113b;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pf-plot-btn-primary {
+  background: #0a113b;
+  border-color: #0a113b;
+  color: #fff;
+}

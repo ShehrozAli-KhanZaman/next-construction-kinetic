@@ -1,0 +1,475 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { Layers } from "lucide-react"
+import { fetchPlotMapMarkers } from "@/utils/plotMapApi"
+import {
+  MAP_AREA_ZOOM,
+  MAP_CLOSE_ZOOM,
+  MAP_MAX_ZOOM,
+  MAP_MIN_ZOOM,
+  MAP_OVERVIEW_ZOOM,
+  PLOT_MAP_PHASES,
+  centerForArea,
+  phaseLabel,
+} from "@/lib/plotMapPhases"
+
+const SCRIPT_ID = "realtor-google-maps"
+
+function googleMapsApiKey() {
+  return (process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "").trim()
+}
+
+function loadGoogleMaps(apiKey) {
+  if (window.google?.maps?.Map) return Promise.resolve()
+  return new Promise((resolve, reject) => {
+    const fail = () => reject(new Error("Google Maps is unavailable"))
+    const ready = () => {
+      if (window.google?.maps?.Map) resolve()
+      else fail()
+    }
+    const callbackName = "__realtorGoogleMapsReady"
+    window[callbackName] = () => {
+      delete window[callbackName]
+      ready()
+    }
+    const existing = document.getElementById(SCRIPT_ID)
+    if (existing) {
+      const timer = window.setInterval(() => {
+        if (!window.google?.maps?.Map) return
+        window.clearInterval(timer)
+        resolve()
+      }, 50)
+      window.setTimeout(() => {
+        window.clearInterval(timer)
+        if (!window.google?.maps?.Map) fail()
+      }, 8000)
+      return
+    }
+    const script = document.createElement("script")
+    script.id = SCRIPT_ID
+    script.async = true
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&callback=${callbackName}`
+    script.onerror = fail
+    document.head.appendChild(script)
+  })
+}
+
+function listingKind(value) {
+  return value === "property" || value === "classified" || value === "house" ? value : undefined
+}
+
+function node(tag, className, text) {
+  const element = document.createElement(tag)
+  element.className = className
+  if (text) element.textContent = text
+  return element
+}
+
+function googleMapsUrl(latitude, longitude) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${latitude},${longitude}`)}`
+}
+
+function googleDirectionsUrl(latitude, longitude) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${latitude},${longitude}`)}&travelmode=driving`
+}
+
+function buildPlotCard(plot) {
+  const place = [plot.area, plot.block].filter(Boolean).join(" · ")
+  const card = node("div", "pf-plot-card")
+  card.append(
+    node("div", "pf-plot-card-place", place || "Area"),
+    node("div", "pf-plot-card-number", `Plot ${plot.plotNumber}`),
+    node("div", "pf-plot-card-size", plot.size || "Size not specified")
+  )
+
+  const open = node("a", "pf-plot-btn pf-plot-btn-primary", "Open in Google Maps")
+  open.href = googleMapsUrl(plot.latitude, plot.longitude)
+  open.target = "_blank"
+  open.rel = "noreferrer"
+
+  const copy = node("button", "pf-plot-btn", "Copy coordinates")
+  copy.type = "button"
+  copy.addEventListener("click", (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    const value = `${plot.latitude}, ${plot.longitude}`
+    navigator.clipboard.writeText(value).then(
+      () => {
+        copy.textContent = "Copied"
+      },
+      () => {
+        copy.textContent = "Could not copy"
+      }
+    )
+  })
+
+  const navigate = node("button", "pf-plot-btn", "Navigate")
+  navigate.type = "button"
+  navigate.addEventListener("click", (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    window.open(googleDirectionsUrl(plot.latitude, plot.longitude), "_blank", "noopener,noreferrer")
+  })
+
+  const row = node("div", "pf-plot-card-row")
+  row.append(copy, navigate)
+  const actions = node("div", "pf-plot-card-actions")
+  actions.append(open, row)
+  card.append(actions)
+  return card
+}
+
+function buildSimpleCard(title, hint) {
+  const card = node("div", "pf-pin-card")
+  card.append(node("div", "pf-pin-card-title", title), node("div", "pf-pin-card-hint", hint))
+  return card
+}
+
+export default function GooglePlotMap({
+  className = "",
+  selected = null,
+  focusArea,
+  listing,
+  showNearby = true,
+  onUnavailable,
+}) {
+  const containerRef = useRef(null)
+  const mapRef = useRef(null)
+  const selectedRef = useRef(selected)
+  const focusAreaRef = useRef(focusArea || "")
+  const listingRef = useRef(listing || "")
+  const showNearbyRef = useRef(showNearby)
+  const syncRef = useRef(() => {})
+  const unavailableRef = useRef(onUnavailable)
+  const [satellite, setSatellite] = useState(true)
+  const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  selectedRef.current = selected
+  focusAreaRef.current = focusArea || ""
+  listingRef.current = listing || ""
+  showNearbyRef.current = showNearby
+  unavailableRef.current = onUnavailable
+
+  useEffect(() => {
+    const key = googleMapsApiKey()
+    if (!key || !containerRef.current) {
+      setFailed(true)
+      unavailableRef.current?.()
+      return
+    }
+    let cancelled = false
+    let release = () => {}
+    const previousAuth = window.gm_authFailure
+    window.gm_authFailure = () => {
+      if (!cancelled) {
+        setFailed(true)
+        unavailableRef.current?.()
+      }
+    }
+    loadGoogleMaps(key).catch(() => {
+      if (!cancelled) {
+        setFailed(true)
+        unavailableRef.current?.()
+      }
+    })
+    const wait = window.setInterval(() => {
+      if (cancelled || !window.google?.maps?.Map || !containerRef.current || mapRef.current) return
+      window.clearInterval(wait)
+      try {
+        const maps = window.google.maps
+        const map = new maps.Map(containerRef.current, {
+          center: { lat: 31.47, lng: 74.36 },
+          zoom: MAP_OVERVIEW_ZOOM,
+          minZoom: MAP_MIN_ZOOM,
+          maxZoom: MAP_MAX_ZOOM,
+          mapTypeId: "hybrid",
+          mapTypeControl: false,
+          streetViewControl: false,
+          fullscreenControl: false,
+          clickableIcons: false,
+          gestureHandling: "greedy",
+        })
+        mapRef.current = map
+        const info = new maps.InfoWindow({ disableAutoPan: true, maxWidth: 320 })
+        let pinned = false
+        let hideTimer = 0
+        const closeCard = () => {
+          window.clearTimeout(hideTimer)
+          pinned = false
+          info.close()
+        }
+        const scheduleHide = () => {
+          window.clearTimeout(hideTimer)
+          if (pinned) return
+          hideTimer = window.setTimeout(() => info.close(), 220)
+        }
+        const showCard = (longitude, latitude, card, pin) => {
+          window.clearTimeout(hideTimer)
+          if (pin) pinned = true
+          card.addEventListener("mouseenter", () => window.clearTimeout(hideTimer))
+          card.addEventListener("mouseleave", scheduleHide)
+          info.setContent(card)
+          info.setPosition({ lat: latitude, lng: longitude })
+          info.open({ map })
+        }
+        map.addListener("click", closeCard)
+
+        const placePin = (element, longitude, latitude, anchor) => {
+          const overlay = new maps.OverlayView()
+          overlay.position = new maps.LatLng(latitude, longitude)
+          element.style.position = "absolute"
+          element.style.transform = anchor === "bottom" ? "translate(-50%, -100%)" : "translate(-50%, -50%)"
+          overlay.onAdd = function onAdd() {
+            this.getPanes()?.overlayMouseTarget.appendChild(element)
+          }
+          overlay.draw = function draw() {
+            const point = this.getProjection()?.fromLatLngToDivPixel(this.position)
+            if (!point) return
+            element.style.left = `${point.x}px`
+            element.style.top = `${point.y}px`
+          }
+          overlay.onRemove = function onRemove() {
+            element.remove()
+          }
+          overlay.setMap(map)
+          return overlay
+        }
+
+        const phaseMarkers = []
+        const bounds = new maps.LatLngBounds()
+        for (const phase of PLOT_MAP_PHASES) {
+          bounds.extend({ lat: phase.center[1], lng: phase.center[0] })
+          const pin = document.createElement("button")
+          pin.type = "button"
+          pin.className = "pf-phase-pin"
+          pin.textContent = phaseLabel(phase.id)
+          pin.setAttribute("aria-label", phase.name)
+          pin.addEventListener("mouseenter", () => {
+            pinned = false
+            showCard(phase.center[0], phase.center[1], buildSimpleCard(phase.name, "Zoom in to see plots"), false)
+          })
+          pin.addEventListener("mouseleave", scheduleHide)
+          pin.addEventListener("click", (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            map.panTo({ lat: phase.center[1], lng: phase.center[0] })
+            map.setZoom(13.5)
+          })
+          const overlay = placePin(pin, phase.center[0], phase.center[1], "center")
+          phaseMarkers.push(Object.assign(overlay, { element: pin }))
+        }
+
+        const dynamic = []
+        const dropDynamic = () => {
+          closeCard()
+          for (const marker of dynamic) marker.setMap(null)
+          dynamic.length = 0
+        }
+
+        const addPlotMarker = (plot, selectedPin) => {
+          const hit = document.createElement("div")
+          hit.className = selectedPin ? "pf-map-hit pf-map-hit-pin" : "pf-map-hit"
+          hit.setAttribute("aria-label", `Plot ${plot.plotNumber}, ${plot.area}`)
+          if (selectedPin) {
+            hit.innerHTML = `<svg class="pf-location-pin" viewBox="0 0 24 36" aria-hidden="true">
+              <path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 8.4 12 24 12 24s12-15.6 12-24C24 5.37 18.63 0 12 0z"/>
+              <circle cx="12" cy="11.5" r="4.2" fill="#fff"/>
+            </svg>`
+          } else {
+            const dot = document.createElement("div")
+            dot.className = "pf-map-pin"
+            hit.appendChild(dot)
+          }
+          hit.addEventListener("mouseenter", () => {
+            pinned = false
+            showCard(plot.longitude, plot.latitude, buildPlotCard(plot), false)
+          })
+          hit.addEventListener("mouseleave", scheduleHide)
+          hit.addEventListener("click", (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            showCard(plot.longitude, plot.latitude, buildPlotCard(plot), true)
+          })
+          dynamic.push(placePin(hit, plot.longitude, plot.latitude, selectedPin ? "bottom" : "center"))
+        }
+
+        let requestToken = 0
+        let controller = null
+        let timer = 0
+        let lastKey = ""
+
+        const applyViewport = (plots) => {
+          dropDynamic()
+          const current = selectedRef.current
+          if (current && !showNearbyRef.current) {
+            addPlotMarker(current, true)
+            return
+          }
+          const seen = new Set()
+          for (const plot of plots) {
+            seen.add(plot.plot_id)
+            addPlotMarker(
+              {
+                plotId: plot.plot_id,
+                area: plot.area,
+                block: plot.block,
+                plotNumber: plot.plot_number,
+                size: plot.size,
+                latitude: plot.latitude,
+                longitude: plot.longitude,
+              },
+              current?.plotId === plot.plot_id
+            )
+          }
+          if (current && !seen.has(current.plotId)) addPlotMarker(current, true)
+        }
+
+        const refresh = () => {
+          const zoom = map.getZoom() ?? MAP_OVERVIEW_ZOOM
+          const overview = zoom < MAP_AREA_ZOOM
+          for (const marker of phaseMarkers) {
+            marker.element.style.display = overview ? "" : "none"
+          }
+          const box = map.getBounds()
+          if (!box) return
+          const west = box.getSouthWest().lng()
+          const south = box.getSouthWest().lat()
+          const east = box.getNorthEast().lng()
+          const north = box.getNorthEast().lat()
+          const kind = listingRef.current
+          if (selectedRef.current && !showNearbyRef.current) {
+            applyViewport([])
+            return
+          }
+          const key = `${kind || "all"}:${overview ? "overview" : "plots"}:${west.toFixed(3)}:${south.toFixed(3)}:${east.toFixed(3)}:${north.toFixed(3)}`
+          if (key === lastKey) return
+          controller?.abort()
+          const next = new AbortController()
+          controller = next
+          const token = ++requestToken
+          fetchPlotMapMarkers(
+            { west, south, east, north, zoom, listing: listingKind(kind) },
+            next.signal
+          )
+            .then((data) => {
+              if (next.signal.aborted || token !== requestToken) return
+              lastKey = key
+              applyViewport(Array.isArray(data?.plots) ? data.plots : [])
+            })
+            .catch((reason) => {
+              if (reason instanceof DOMException && reason.name === "AbortError") return
+            })
+        }
+
+        const schedule = () => {
+          window.clearTimeout(timer)
+          timer = window.setTimeout(refresh, 280)
+        }
+        syncRef.current = () => {
+          lastKey = ""
+          refresh()
+        }
+        map.addListener("idle", schedule)
+
+        if (!selectedRef.current && !focusAreaRef.current) {
+          map.fitBounds(bounds, 48)
+        }
+        schedule()
+        if (!cancelled) setReady(true)
+
+        release = () => {
+          window.clearTimeout(timer)
+          window.clearTimeout(hideTimer)
+          controller?.abort()
+          dropDynamic()
+          for (const marker of phaseMarkers) marker.setMap(null)
+          maps.event.clearInstanceListeners(map)
+          mapRef.current = null
+        }
+      } catch {
+        if (!cancelled) {
+          setFailed(true)
+          unavailableRef.current?.()
+        }
+      }
+    }, 40)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(wait)
+      release()
+      window.gm_authFailure = previousAuth
+      mapRef.current = null
+    }
+  }, [])
+
+  const selectedKey = selected ? `${selected.plotId}:${selected.latitude}:${selected.longitude}` : ""
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    const current = selectedRef.current
+    if (current) {
+      map.setOptions({
+        center: { lat: current.latitude, lng: current.longitude },
+        zoom: MAP_CLOSE_ZOOM,
+        mapTypeId: satellite ? "hybrid" : "roadmap",
+      })
+      return
+    }
+    if (focusArea) {
+      const [lng, lat] = centerForArea(focusArea)
+      map.setOptions({
+        center: { lat, lng },
+        zoom: MAP_OVERVIEW_ZOOM,
+        mapTypeId: satellite ? "hybrid" : "roadmap",
+      })
+    }
+  }, [focusArea, ready, satellite, selectedKey])
+
+  useEffect(() => {
+    if (ready) syncRef.current()
+  }, [ready, selectedKey])
+
+  useEffect(() => {
+    mapRef.current?.setMapTypeId(satellite ? "hybrid" : "roadmap")
+  }, [satellite, ready])
+
+  const skipListingRefresh = useRef(true)
+  useEffect(() => {
+    if (skipListingRefresh.current) {
+      skipListingRefresh.current = false
+      return
+    }
+    if (ready) syncRef.current()
+  }, [listing, ready])
+
+  const skipNearbyRefresh = useRef(true)
+  useEffect(() => {
+    if (skipNearbyRefresh.current) {
+      skipNearbyRefresh.current = false
+      return
+    }
+    if (ready) syncRef.current()
+  }, [ready, showNearby])
+
+  return (
+    <div className={`relative isolate ${className}`}>
+      <div ref={containerRef} className="h-full w-full" aria-label="Plot map" />
+      {failed ? (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-gray-800 px-6 text-center text-sm text-gray-200">
+          Google Maps could not be loaded. Allow this site on the Maps API key, then reload.
+        </div>
+      ) : null}
+      <button
+        type="button"
+        className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 shadow"
+        onClick={() => setSatellite((value) => !value)}>
+        <Layers className="size-3.5" aria-hidden />
+        {satellite ? "Map" : "Satellite"}
+      </button>
+    </div>
+  )
+}

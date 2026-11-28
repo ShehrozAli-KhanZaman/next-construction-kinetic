@@ -12,6 +12,7 @@ import LocationSelect from "@/components/ui/LocationSelect"
 import ContactPopup from "@/components/ui/ContactPopup"
 import TableHeader from "./TableHeader"
 import SortModal from "@/components/ui/SortModal"
+import ListingLocationButton from "@/components/plotFinder/ListingLocationButton"
 
 export default function PlotsPage() {
   const handleFiltersChange = (filters) => {
@@ -36,6 +37,7 @@ export default function PlotsPage() {
     totalItems: 0,
   })
   const [tableTheme, setTableTheme] = useState("dark")
+  const [mapNotice, setMapNotice] = useState("")
 
   useEffect(() => {
     const fetchPlots = async () => {
@@ -246,6 +248,9 @@ export default function PlotsPage() {
                   onChange={handleFiltersChange}
                   filtersVisible={filtersVisible}
                 />
+                {mapNotice ? (
+                  <p className="px-4 py-2 text-sm text-red-300">{mapNotice}</p>
+                ) : null}
 
                 <table
                   className={`min-w-full divide-y rounded-lg shadow-md overflow-hidden ${
@@ -293,6 +298,21 @@ export default function PlotsPage() {
                           {typeof plot.prop_address === "object"
                             ? `${plot.prop_address?.address || ""}`
                             : plot.prop_address}
+                        </td>
+                        <td className="px-4 py-1 whitespace-nowrap">
+                          <ListingLocationButton
+                            location={
+                              typeof plot.prop_address === "object"
+                                ? plot.prop_address?.area
+                                : ""
+                            }
+                            plotNumber={
+                              typeof plot.prop_address === "object"
+                                ? plot.prop_address?.address
+                                : plot.prop_address
+                            }
+                            onError={setMapNotice}
+                          />
                         </td>
                         <td className="px-4 py-1 whitespace-nowrap">
                           {formatPrice(plot.prop_price)}
