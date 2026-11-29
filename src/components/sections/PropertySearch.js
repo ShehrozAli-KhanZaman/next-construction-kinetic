@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { toast } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
+import { ChevronDown, Search } from "lucide-react"
 import LocationSelect from "../LocationSelectProp"
 
 const HERO_IMAGES = [
@@ -127,89 +128,78 @@ export default function PropertySearch() {
   }
 
   const buttons = [
-    { id: 1, label: "BUY", onPress: handleOptionA },
-    { id: 2, label: "RENT", onPress: handleOptionB },
-    { id: 3, label: "PLOT FINDER", onPress: handleOptionC },
+    { id: 1, label: "Buy", onPress: handleOptionA },
+    { id: 2, label: "Rent", onPress: handleOptionB },
   ]
 
   const fieldClass =
-    "w-full rounded-xl border border-white/15 bg-[#0c1824]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#33a137]"
+    "w-full rounded-xl border border-white/15 bg-[#0c1824]/80 px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#33a137] md:h-9 md:rounded-lg md:px-2.5 md:py-0 md:text-xs"
 
   const shownPrice = (field, hidden) =>
     formData.priceRange[field] === hidden ? "" : formData.priceRange[field]
 
   return (
-    <section id="home" className="relative flex min-h-[100svh] items-center px-4 pb-24 pt-28 sm:px-6">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+    <>
+    <section id="home" className="relative h-[100svh] min-h-[680px] overflow-hidden">
+      <img
+        src={HERO_IMAGES[0]}
+        alt=""
+        className="home-hero-photo absolute inset-0 h-full w-full object-cover object-center"
+      />
+      <div className="absolute inset-0 bg-[#070b12]/45" />
+
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[680px] flex-col items-center justify-center px-4 pb-8 pt-24 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease }}
+          className="w-full rounded-[28px] border border-white/10 bg-[#070b12]/92 px-4 py-6 text-center text-white shadow-[0_30px_90px_rgba(0,0,0,0.55)] sm:px-7 sm:py-8"
         >
           <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
-            Realtor MFI
+            Realtor MFI · Lahore
           </p>
-          <h1 className="mt-4 max-w-xl text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl">
+          <h1 className="mt-3 text-5xl font-semibold leading-[0.98] tracking-tight sm:text-6xl">
             Find the plot.
-            <span className="mt-1 block text-white/90">Build the home.</span>
+            <span className="mt-1 block">Build the home.</span>
           </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-white/65">
-            Search Lahore listings, open a plot on the map, or price the house you want built. One studio, from the file to the finish.
+          <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
+            Search a listing here. The map for a specific plot is just below.
           </p>
-          <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 text-sm">
-            {[
-              ["DHA · LDA", "Live listings"],
-              ["Plot map", "Area to number"],
-              ["Build", "Grey to finish"],
-            ].map(([title, detail]) => (
-              <div key={title} className="border-l border-[#f7b928]/50 pl-3">
-                <dt className="font-medium text-white">{title}</dt>
-                <dd className="mt-1 text-xs text-white/45">{detail}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-8 hidden max-w-lg grid-cols-3 gap-2 lg:grid">
-            {HERO_IMAGES.map((src, index) => (
-              <img
-                key={src}
-                src={src}
-                alt={`Realtor MFI house ${index + 1}`}
-                className="h-24 w-full rounded-xl object-cover ring-1 ring-white/10"
-              />
-            ))}
-          </div>
-        </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 36 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.95, delay: 0.12, ease }}
-          className="overflow-visible rounded-3xl border border-white/10 bg-[#0b121c]/80 p-4 shadow-[0_30px_90px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-5"
+          transition={{ duration: 0.8, delay: 0.15, ease }}
+          className="mt-6 w-full overflow-visible text-left"
         >
-          <div className="mb-1 h-px w-16 bg-[#f7b928]" />
-          <div className="mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-black/30 p-1">
-            {buttons.map((button) => {
-              const active = selectedId === button.id && button.id !== 3
-              return (
-                <button
-                  key={button.id}
-                  type="button"
-                  onClick={() => button.onPress()}
-                  className={`rounded-xl px-2 py-2.5 text-[11px] font-semibold tracking-wide transition sm:text-xs ${
-                    active
-                      ? "bg-[#33a137] text-white"
-                      : "text-white/70 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  {button.label}
-                </button>
-              )
-            })}
-          </div>
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:gap-2">
+            <div className="grid h-[42px] grid-cols-2 rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10 md:h-9 md:w-[148px] md:shrink-0">
+              {buttons.map((button) => {
+                const active = selectedId === button.id && button.id !== 3
+                return (
+                  <button
+                    key={button.id}
+                    type="button"
+                    onClick={() => button.onPress()}
+                    className={`relative rounded-full text-xs font-medium transition ${
+                      active ? "text-white" : "text-white/55 hover:text-white"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="hero-mode"
+                        className="absolute inset-0 rounded-full bg-[#33a137]"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative">{button.label}</span>
+                  </button>
+                )
+              })}
+            </div>
 
-          <div className="mt-2 grid gap-3 sm:grid-cols-[140px_1fr]">
-            <label className="block">
-              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+            <label className="block min-w-0 md:w-[108px] md:shrink-0">
+              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
                 Type
               </span>
               <select
@@ -225,15 +215,29 @@ export default function PropertySearch() {
                 ))}
               </select>
             </label>
-            <LocationSelect onChange={(value) => handleChange("location", value)} className="w-full min-w-0" />
+
+            <div className="min-w-0 flex-1">
+              <LocationSelect onChange={(value) => handleChange("location", value)} className="w-full min-w-0" />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSearch}
+              disabled={loading}
+              className="inline-flex h-[42px] w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#33a137] px-5 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018] disabled:cursor-not-allowed disabled:opacity-60 md:h-9 md:w-auto md:px-4 md:text-xs"
+            >
+              <Search className="h-3.5 w-3.5" />
+              {loading ? "Finding…" : "Find"}
+            </button>
           </div>
 
           <button
             type="button"
             onClick={() => setShowMoreOptions((open) => !open)}
-            className="mt-3 text-xs text-white/55 transition hover:text-[#f7b928]"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-white/55 transition hover:text-[#f7b928]"
           >
             {showMoreOptions ? "Hide size and price" : "Size and price"}
+            <ChevronDown className={`h-3.5 w-3.5 transition ${showMoreOptions ? "rotate-180" : ""}`} />
           </button>
 
           <AnimatePresence initial={false}>
@@ -245,13 +249,13 @@ export default function PropertySearch() {
                 exit="exit"
                 className="overflow-hidden"
               >
-                <div className="grid grid-cols-2 gap-3 pt-3">
+                <div className="grid grid-cols-2 gap-3 pt-3 sm:grid-cols-4">
                   {[
                     ["Min size", "min", "Marla"],
                     ["Max size", "max", "Marla"],
                   ].map(([label, field, placeholder]) => (
                     <label key={field} className="block">
-                      <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+                      <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
                         {label}
                       </span>
                       <input
@@ -264,7 +268,7 @@ export default function PropertySearch() {
                     </label>
                   ))}
                   <label className="block">
-                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
                       Min price
                     </span>
                     <input
@@ -276,7 +280,7 @@ export default function PropertySearch() {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
                       Max price
                     </span>
                     <input
@@ -291,21 +295,41 @@ export default function PropertySearch() {
               </motion.div>
             )}
           </AnimatePresence>
-
-          <button
-            type="button"
-            onClick={handleSearch}
-            disabled={loading}
-            className="mt-4 w-full rounded-xl bg-[#33a137] py-3 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? "Finding…" : "Find"}
-          </button>
+        </motion.div>
         </motion.div>
       </div>
-
-      <a href="#projects" className="home-scroll absolute bottom-6 left-1/2 -translate-x-1/2" aria-label="Scroll to featured project">
-        <span />
-      </a>
     </section>
+
+    <section id="plot-finder" className="relative px-4 py-16 sm:px-6 sm:py-20">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-0 overflow-hidden rounded-3xl border border-white/10 bg-[#0c1420] lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="relative min-h-[260px] sm:min-h-[340px]">
+          <img
+            src={HERO_IMAGES[1]}
+            alt="A house located from the plot map"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0c1420] via-transparent to-transparent lg:bg-gradient-to-r" />
+        </div>
+        <div className="flex flex-col justify-center p-6 sm:p-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
+            Plot finder
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Find the exact plot on the map.
+          </h2>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
+            Choose the area, the block, and the plot number. The map moves there, with the plots around it.
+          </p>
+          <button
+            type="button"
+            onClick={handleOptionC}
+            className="mt-7 w-fit rounded-full bg-[#33a137] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018]"
+          >
+            Open plot finder
+          </button>
+        </div>
+      </div>
+    </section>
+    </>
   )
 }

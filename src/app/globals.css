@@ -102,6 +102,19 @@ body {
   animation: home-scroll 1.8s ease-in-out infinite;
 }
 
+.home-hero-photo {
+  animation: home-ken 32s ease-in-out infinite alternate;
+}
+
+@keyframes home-ken {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
 @keyframes home-scroll {
   0% {
     transform: scaleY(0.35);
@@ -120,6 +133,7 @@ body {
 }
 
 #home,
+#plot-finder,
 #projects,
 #construction {
   scroll-margin-top: 84px;

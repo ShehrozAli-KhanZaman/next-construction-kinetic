@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Select from "react-select"
 import { motion } from "framer-motion"
 import { locations } from "@/lib/location"
@@ -14,6 +14,17 @@ const dropdownVariants = {
 
 const LocationSelect = ({ onChange, className = "w-full max-w-[275px]" }) => {
   const [selectedLocation, setSelectedLocation] = useState(null)
+  const [compact, setCompact] = useState(false)
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 768px)")
+    const apply = () => setCompact(query.matches)
+    apply()
+    query.addEventListener("change", apply)
+    return () => query.removeEventListener("change", apply)
+  }, [])
+
+  const controlHeight = compact ? 36 : 42
 
   const handleAreaChange = (selectedOption) => {
     setSelectedLocation(selectedOption)
@@ -28,7 +39,7 @@ const LocationSelect = ({ onChange, className = "w-full max-w-[275px]" }) => {
       initial="hidden"
       animate="visible"
       className={className}>
-      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45">
+      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
         Location
       </label>
       <Select
@@ -45,10 +56,10 @@ const LocationSelect = ({ onChange, className = "w-full max-w-[275px]" }) => {
             backgroundColor: "rgba(12, 24, 36, 0.8)",
             borderColor: state.isFocused ? "#33a137" : "rgba(255,255,255,0.15)",
             borderWidth: "1px",
-            borderRadius: "0.75rem",
-            minHeight: "42px",
-            height: "42px",
-            padding: "0 4px",
+            borderRadius: compact ? "0.5rem" : "0.75rem",
+            minHeight: `${controlHeight}px`,
+            height: `${controlHeight}px`,
+            padding: "0 2px",
             color: "white",
             boxShadow: "none",
             "&:hover": {
@@ -61,12 +72,12 @@ const LocationSelect = ({ onChange, className = "w-full max-w-[275px]" }) => {
           }),
           valueContainer: (provided) => ({
             ...provided,
-            height: "40px",
+            height: `${controlHeight - 2}px`,
             padding: "0 8px",
           }),
           indicatorsContainer: (provided) => ({
             ...provided,
-            height: "40px",
+            height: `${controlHeight - 2}px`,
           }),
           input: (provided) => ({
             ...provided,

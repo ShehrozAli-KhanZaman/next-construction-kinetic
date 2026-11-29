@@ -20,10 +20,10 @@ import { useActiveSection } from "@/context/ActiveSectionContext"
 import { layoutsImagesPdfs, steps, textSections } from "@/lib/utils"
 
 const VIEWS = [
-  { id: "plan", label: "Plan", icon: Compass },
-  { id: "process", label: "Process", icon: Building2 },
-  { id: "layouts", label: "Layouts", icon: LayoutGrid },
-  { id: "quote", label: "Quote", icon: Calculator },
+  { id: "plan", label: "Plan", line: "Drawings and the studio", icon: Compass },
+  { id: "process", label: "Process", line: "Time, cost, and steps", icon: Building2 },
+  { id: "layouts", label: "Layouts", line: "DHA and LDA plans", icon: LayoutGrid },
+  { id: "quote", label: "Quote", line: "A price for your house", icon: Calculator },
 ]
 
 const PLAN_IMAGES = [
@@ -179,45 +179,70 @@ export default function Construction() {
   return (
     <section id="construction" className="relative px-4 py-16 text-white sm:px-6 sm:py-24">
       <motion.div
-        className="relative z-10 mx-auto flex w-full max-w-6xl flex-col"
+        className="relative z-10 mx-auto w-full max-w-[1080px]"
         initial={{ opacity: 0, y: 36 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#f7b928]">
-              Construction
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-4xl">
-              Plan, build, and price in one place
-            </h2>
-          </div>
-          <div className="flex gap-1.5 overflow-x-auto">
-            {VIEWS.map((item) => {
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
+            Construction
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
+            Four steps, from the drawing to the price.
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-white/65 sm:text-base">
+            Open a chapter. The same studio plans the house, builds the grey structure, finishes it, and sends the quotation.
+          </p>
+        </div>
+
+        <div className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[#071018]/85 shadow-[0_24px_80px_rgba(0,0,0,0.28)] md:grid md:grid-cols-[232px_minmax(0,1fr)]">
+          <div
+            role="tablist"
+            aria-label="Construction"
+            className="flex gap-1 overflow-x-auto border-b border-white/10 p-2 md:flex-col md:gap-1 md:overflow-visible md:border-b-0 md:border-r md:p-3"
+          >
+            {VIEWS.map((item, index) => {
               const Icon = item.icon
               const active = view === item.id
               return (
                 <button
                   key={item.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setConstructionView(item.id)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                  className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left transition md:w-full md:px-3 md:py-2.5 ${
                     active
-                      ? "border-[#33a137] bg-[#33a137] text-white"
-                      : "border-white/15 bg-white/5 text-white/80 hover:bg-white/10"
+                      ? "bg-[#33a137] text-white"
+                      : "text-white/65 hover:bg-white/[0.06] hover:text-white"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.label}
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                      active ? "bg-black/20 text-[#f7b928]" : "bg-white/[0.06] text-white/55"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex items-baseline gap-2">
+                      <span className={`text-[10px] font-medium tabular-nums ${active ? "text-white/70" : "text-white/40"}`}>
+                        0{index + 1}
+                      </span>
+                      <span className="text-sm font-semibold">{item.label}</span>
+                    </span>
+                    <span className={`mt-0.5 hidden text-[11px] leading-snug md:block ${active ? "text-white/75" : "text-white/40"}`}>
+                      {item.line}
+                    </span>
+                  </span>
                 </button>
               )
             })}
           </div>
-        </div>
 
-        <div className="rounded-3xl border border-white/10 bg-[#071018]/75 p-3 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-md sm:p-5">
+          <div className="min-w-0 p-4 sm:p-6 lg:p-8">
           {view === "plan" && (
             <PlanPanel
               imageIndex={planImage}
@@ -267,6 +292,7 @@ export default function Construction() {
               onReset={() => setQuoteStatus("idle")}
             />
           )}
+          </div>
         </div>
       </motion.div>
     </section>
@@ -352,7 +378,7 @@ function PlanPanel({ imageIndex, setImageIndex }) {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.08 }}
-              className="h-56 w-full rounded-xl object-cover ring-1 ring-white/10"
+              className="h-64 w-full rounded-2xl object-cover ring-1 ring-white/10"
             />
           ))}
         </div>
