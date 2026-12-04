@@ -4,7 +4,9 @@ import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import emailjs from "emailjs-com"
+import Image from "next/image"
 import {
+  ArrowRight,
   BadgeDollarSign,
   Building2,
   Calculator,
@@ -14,17 +16,67 @@ import {
   Download,
   LayoutGrid,
   Paintbrush,
+  RotateCcw,
 } from "lucide-react"
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa"
 import { useActiveSection } from "@/context/ActiveSectionContext"
 import { layoutsImagesPdfs, steps, textSections } from "@/lib/utils"
+import ProcessRail from "@/components/construction/ProcessRail"
 
 const VIEWS = [
-  { id: "plan", label: "Plan", line: "Drawings and the studio", icon: Compass },
-  { id: "process", label: "Process", line: "Time, cost, and steps", icon: Building2 },
-  { id: "layouts", label: "Layouts", line: "DHA and LDA plans", icon: LayoutGrid },
-  { id: "quote", label: "Quote", line: "A price for your house", icon: Calculator },
+  {
+    id: "plan",
+    label: "Plan",
+    line: "Drawings and the studio",
+    detail: "The studio draws the layout and the elevation of your house.",
+    icon: Compass,
+  },
+  {
+    id: "process",
+    label: "Process",
+    line: "Time, cost, and steps",
+    detail: "Build time, rates per square foot, and the order of the work.",
+    icon: Building2,
+  },
+  {
+    id: "layouts",
+    label: "Layouts",
+    line: "DHA and LDA plans",
+    detail: "Approved plans for 5 Marla, 10 Marla, and 1 Kanal plots.",
+    icon: LayoutGrid,
+  },
+  {
+    id: "quote",
+    label: "Quote",
+    line: "A price for your house",
+    detail: "Your size, floors, and finish, priced and sent back to you.",
+    icon: Calculator,
+  },
 ]
+
+const STAGE_ID = "construction-stage"
+const ease = [0.22, 1, 0.36, 1]
+
+// Headline figures, read from the same data the Process step shows.
+const FACTS = (() => {
+  const duration = textSections.find((item) => item.id === "duration")?.description
+  const cost = textSections.find((item) => item.id === "cost")?.description
+  const greyWeeks = (duration?.rows || []).map((row) => parseInt(row[1], 10)).filter(Boolean)
+  const greyRates = (cost?.rates?.grayStructure || [])
+    .map((row) => parseInt(String(row[1]).replace(/[^\d]/g, ""), 10))
+    .filter(Boolean)
+  return [
+    {
+      label: "Grey structure",
+      value: greyWeeks.length ? `${Math.min(...greyWeeks)}–${Math.max(...greyWeeks)} wks` : "—",
+    },
+    {
+      label: "Rates from",
+      value: greyRates.length ? `Rs ${Math.min(...greyRates).toLocaleString("en-US")}/sqft` : "—",
+    },
+    { label: "Plans for", value: "DHA · LDA" },
+  ]
+})()
 
 const PLAN_IMAGES = [
   "/images/Maps/Kanal/DHA/E-DHA-1K-1.jpg",
@@ -176,128 +228,169 @@ export default function Construction() {
     }
   }
 
-  return (
-    <section id="construction" className="relative px-4 py-16 text-white sm:px-6 sm:py-24">
-      <motion.div
-        className="relative z-10 mx-auto w-full max-w-[1080px]"
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="max-w-2xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
-            Construction
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
-            Four steps, from the drawing to the price.
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-white/65 sm:text-base">
-            Open a chapter. The same studio plans the house, builds the grey structure, finishes it, and sends the quotation.
-          </p>
-        </div>
+  const activeIndex = VIEWS.findIndex((item) => item.id === view)
+  const nextView = VIEWS[(activeIndex + 1) % VIEWS.length]
+  const isLastStep = activeIndex === VIEWS.length - 1
 
-        <div className="mt-8 overflow-hidden rounded-3xl border border-white/10 bg-[#071018]/85 shadow-[0_24px_80px_rgba(0,0,0,0.28)] md:grid md:grid-cols-[232px_minmax(0,1fr)]">
-          <div
-            role="tablist"
-            aria-label="Construction"
-            className="flex gap-1 overflow-x-auto border-b border-white/10 p-2 md:flex-col md:gap-1 md:overflow-visible md:border-b-0 md:border-r md:p-3"
-          >
-            {VIEWS.map((item, index) => {
-              const Icon = item.icon
-              const active = view === item.id
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setConstructionView(item.id)}
-                  className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left transition md:w-full md:px-3 md:py-2.5 ${
-                    active
-                      ? "bg-[#33a137] text-white"
-                      : "text-white/65 hover:bg-white/[0.06] hover:text-white"
-                  }`}
+  // Moving on from the bottom of a long panel: bring the new step's heading into view.
+  const goToStep = (id) => {
+    setConstructionView(id)
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(`construction-step-${id}`)
+      if (!target) return
+      const { top } = target.getBoundingClientRect()
+      if (top < 72 || top > window.innerHeight * 0.6) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
+      }
+    })
+  }
+
+  return (
+    <section id="construction" className="relative px-4 py-20 text-white sm:px-6 sm:py-28">
+      <div className="relative z-10 mx-auto w-full max-w-[1180px]">
+        <motion.header
+          className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16"
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.85, ease }}
+        >
+          <div>
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
+              <span aria-hidden="true" className="h-px w-8 bg-[#f7b928]/70" />
+              Construction
+            </p>
+            <h2 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.5rem]">
+              Four steps, from the drawing{" "}
+              <span className="text-white/40">to the price.</span>
+            </h2>
+          </div>
+          <div className="lg:pb-2">
+            <p className="max-w-md text-[15px] leading-relaxed text-white/60 sm:text-base">
+              The same studio plans the house, builds the grey structure, finishes it, and sends the
+              quotation. Follow the steps in order, or open the one you need.
+            </p>
+            <dl className="mt-7 grid grid-cols-3 border-y border-white/10">
+              {FACTS.map((fact, index) => (
+                <div
+                  key={fact.label}
+                  className={`py-4 ${index > 0 ? "border-l border-white/10 pl-4 sm:pl-5" : "pr-4"}`}
                 >
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                      active ? "bg-black/20 text-[#f7b928]" : "bg-white/[0.06] text-white/55"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="flex items-baseline gap-2">
-                      <span className={`text-[10px] font-medium tabular-nums ${active ? "text-white/70" : "text-white/40"}`}>
-                        0{index + 1}
-                      </span>
-                      <span className="text-sm font-semibold">{item.label}</span>
-                    </span>
-                    <span className={`mt-0.5 hidden text-[11px] leading-snug md:block ${active ? "text-white/75" : "text-white/40"}`}>
-                      {item.line}
-                    </span>
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/40 sm:text-[11px]">
+                    {fact.label}
+                  </dt>
+                  <dd className="mt-1.5 text-sm font-semibold tracking-tight text-white sm:text-lg">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </motion.header>
+
+        <motion.div
+          className="mt-14 sm:mt-20"
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.85, delay: 0.08, ease }}
+        >
+          <ProcessRail steps={VIEWS} activeId={view} onSelect={setConstructionView} stageId={STAGE_ID}>
+            <div
+              id={STAGE_ID}
+              role="region"
+              aria-labelledby={`construction-step-${view}`}
+              className="overflow-hidden rounded-[24px] border border-white/10 bg-[#0a1119]/95 shadow-[0_30px_90px_rgba(0,0,0,0.35)] sm:rounded-[28px]"
+            >
+              <motion.div
+                key={view}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease }}
+                className="min-w-0 p-4 sm:p-8 lg:p-10"
+              >
+                {view === "plan" && (
+                  <PlanPanel
+                    imageIndex={planImage}
+                    setImageIndex={setPlanImage}
+                  />
+                )}
+                {view === "process" && (
+                  <ProcessPanel
+                    topic={topic}
+                    topicId={topicId}
+                    setTopicId={(id) => {
+                      setTopicId(id)
+                      setShowBrief(false)
+                    }}
+                    stepKey={stepKey}
+                    briefParagraphs={briefParagraphs}
+                    showBrief={showBrief}
+                    setShowBrief={setShowBrief}
+                  />
+                )}
+                {view === "layouts" && (
+                  <LayoutsPanel
+                    authority={authority}
+                    setAuthority={(next) => {
+                      setAuthority(next)
+                      setSelectedFile("")
+                    }}
+                    size={size}
+                    setSize={(next) => {
+                      setSize(next)
+                      setSelectedFile("")
+                    }}
+                    drawings={drawings}
+                    pdfs={pdfs}
+                    selectedFile={selectedFile}
+                    pickFile={pickFile}
+                    openFile={openFile}
+                    downloadFile={downloadFile}
+                  />
+                )}
+                {view === "quote" && (
+                  <QuotePanel
+                    quote={quote}
+                    setQuote={setQuote}
+                    status={quoteStatus}
+                    onSubmit={submitQuote}
+                    onReset={() => setQuoteStatus("idle")}
+                  />
+                )}
+              </motion.div>
+
+              <div className="flex items-center justify-between gap-4 border-t border-white/10 bg-white/[0.015] px-4 py-3.5 sm:px-8 lg:px-10">
+                <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/35">
+                  Step {String(activeIndex + 1).padStart(2, "0")}
+                  <span className="text-white/20"> / {String(VIEWS.length).padStart(2, "0")}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => goToStep(nextView.id)}
+                  className="group inline-flex items-center gap-2 rounded-full py-1.5 pl-3 pr-1.5 text-sm font-medium text-white/75 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]/70"
+                >
+                  <span className={`text-white/40 ${isLastStep ? "" : "hidden sm:inline"}`}>{isLastStep ? "Back to" : "Next"}</span>
+                  <span>{nextView.label}</span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.07] text-[#f7b928] transition group-hover:bg-[#f7b928] group-hover:text-[#071018]">
+                    {isLastStep ? (
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    )}
                   </span>
                 </button>
-              )
-            })}
-          </div>
-
-          <div className="min-w-0 p-4 sm:p-6 lg:p-8">
-          {view === "plan" && (
-            <PlanPanel
-              imageIndex={planImage}
-              setImageIndex={setPlanImage}
-            />
-          )}
-          {view === "process" && (
-            <ProcessPanel
-              topic={topic}
-              topicId={topicId}
-              setTopicId={(id) => {
-                setTopicId(id)
-                setShowBrief(false)
-              }}
-              stepKey={stepKey}
-              briefParagraphs={briefParagraphs}
-              showBrief={showBrief}
-              setShowBrief={setShowBrief}
-            />
-          )}
-          {view === "layouts" && (
-            <LayoutsPanel
-              authority={authority}
-              setAuthority={(next) => {
-                setAuthority(next)
-                setSelectedFile("")
-              }}
-              size={size}
-              setSize={(next) => {
-                setSize(next)
-                setSelectedFile("")
-              }}
-              drawings={drawings}
-              pdfs={pdfs}
-              selectedFile={selectedFile}
-              pickFile={pickFile}
-              openFile={openFile}
-              downloadFile={downloadFile}
-            />
-          )}
-          {view === "quote" && (
-            <QuotePanel
-              quote={quote}
-              setQuote={setQuote}
-              status={quoteStatus}
-              onSubmit={submitQuote}
-              onReset={() => setQuoteStatus("idle")}
-            />
-          )}
-          </div>
-        </div>
-      </motion.div>
+              </div>
+            </div>
+          </ProcessRail>
+        </motion.div>
+      </div>
     </section>
   )
 }
+
+const PLAN_POINTS = ["Modern layouts", "Specified materials", "On site until handover"]
 
 function PlanPanel({ imageIndex, setImageIndex }) {
   const next = () => setImageIndex((current) => (current + 1) % PLAN_IMAGES.length)
@@ -305,27 +398,37 @@ function PlanPanel({ imageIndex, setImageIndex }) {
     setImageIndex((current) => (current - 1 + PLAN_IMAGES.length) % PLAN_IMAGES.length)
 
   return (
-    <div className="grid h-full gap-4 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12">
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/45">
-          01 — Studio
-        </p>
-        <h3 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h3 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] sm:text-4xl">
           Plan. Design. Build.
         </h3>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/75 sm:text-[15px]">
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/70 sm:text-base">
           From the first drawing to handover, Realtor MFI plans the house, designs it, and builds it.
           Modern layouts, specified materials, and a team that stays on the site until the work is finished.
         </p>
-        <div className="mt-5 flex items-center gap-3">
-          <img
+        <ul className="mt-6 flex flex-wrap gap-2">
+          {PLAN_POINTS.map((point) => (
+            <li
+              key={point}
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[13px] text-white/75"
+            >
+              <Check className="h-3.5 w-3.5 text-[#33a137]" aria-hidden="true" />
+              {point}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 flex items-center gap-3 border-t border-white/10 pt-6">
+          <Image
             src="/images/Logo/Ceo.jpg"
             alt="Muhammad Farhan Ilyas"
+            width={48}
+            height={48}
             className="h-12 w-12 rounded-full object-cover ring-2 ring-[#f7b928]/70"
           />
           <div>
             <p className="text-sm font-semibold">Muhammad Farhan Ilyas</p>
-            <p className="text-xs text-white/60">
+            <p className="text-xs text-white/55">
               MBA LUMS <span className="text-[#f7b928]">· CEO, Realtor MFI</span>
             </p>
           </div>
@@ -333,17 +436,20 @@ function PlanPanel({ imageIndex, setImageIndex }) {
       </div>
 
       <div>
-        <div className="relative overflow-hidden rounded-xl border border-white/10 lg:hidden">
-          <img
+        {/* Phones and tablets: one drawing at a time */}
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 lg:hidden">
+          <Image
             src={PLAN_IMAGES[imageIndex]}
             alt={`House design ${imageIndex + 1}`}
-            className="h-40 w-full object-cover sm:h-52"
+            fill
+            sizes="(min-width: 768px) 700px, 100vw"
+            className="object-cover"
           />
           <button
             type="button"
             onClick={prev}
             aria-label="Previous design"
-            className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55"
+            className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 backdrop-blur-sm"
           >
             <FaChevronLeft size={12} />
           </button>
@@ -351,12 +457,12 @@ function PlanPanel({ imageIndex, setImageIndex }) {
             type="button"
             onClick={next}
             aria-label="Next design"
-            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/55"
+            className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 backdrop-blur-sm"
           >
             <FaChevronRight size={12} />
           </button>
         </div>
-        <div className="mt-2 flex justify-center gap-1.5 lg:hidden">
+        <div className="mt-3 flex justify-center gap-1.5 lg:hidden">
           {PLAN_IMAGES.map((src, index) => (
             <button
               key={src}
@@ -369,17 +475,27 @@ function PlanPanel({ imageIndex, setImageIndex }) {
             />
           ))}
         </div>
-        <div className="hidden gap-2 lg:grid lg:grid-cols-3">
+
+        {/* Desktop: a composed set of three elevations */}
+        <div className="hidden h-[340px] gap-3 lg:grid lg:grid-cols-[1.35fr_1fr] lg:grid-rows-2">
           {PLAN_IMAGES.map((src, index) => (
-            <motion.img
+            <div
               key={src}
-              src={src}
-              alt={`House design ${index + 1}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.08 }}
-              className="h-64 w-full rounded-2xl object-cover ring-1 ring-white/10"
-            />
+              className={`group relative overflow-hidden rounded-2xl ring-1 ring-white/10 ${
+                index === 0 ? "row-span-2" : ""
+              }`}
+            >
+              <Image
+                src={src}
+                alt={`House design ${index + 1}`}
+                fill
+                sizes={index === 0 ? "420px" : "300px"}
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+              />
+              <span className="absolute bottom-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white/80 backdrop-blur-sm">
+                Elevation {String(index + 1).padStart(2, "0")}
+              </span>
+            </div>
           ))}
         </div>
       </div>
@@ -397,8 +513,8 @@ function ProcessPanel({
   setShowBrief,
 }) {
   return (
-    <div className="grid gap-4 md:grid-cols-[148px_1fr]">
-      <div className="flex gap-2 overflow-x-auto md:flex-col md:overflow-visible">
+    <div className="grid gap-6 md:grid-cols-[176px_minmax(0,1fr)] lg:gap-10">
+      <div className="grid grid-cols-2 gap-2 md:flex md:flex-col" role="group" aria-label="Process topics">
         {PROCESS_TOPICS.map((item) => {
           const Icon = item.icon
           const active = topicId === item.id
@@ -406,26 +522,27 @@ function ProcessPanel({
             <button
               key={item.id}
               type="button"
+              aria-pressed={active}
               onClick={() => setTopicId(item.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition md:w-full ${
+              className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition md:w-full ${
                 active
-                  ? "border-[#f7b928]/70 bg-[#f7b928]/15 text-[#f7b928]"
-                  : "border-white/10 bg-white/5 text-white/75 hover:bg-white/10"
+                  ? "border-[#f7b928]/60 bg-[#f7b928]/[0.12] text-[#f7b928]"
+                  : "border-white/10 bg-white/[0.03] text-white/70 hover:border-white/20 hover:text-white"
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4" aria-hidden="true" />
               {item.label}
             </button>
           )
         })}
       </div>
 
-      <div>
-        <h3 className="text-lg font-semibold">{topic.title}</h3>
+      <div className="min-w-0">
+        <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{topic.title}</h3>
         {topicId === "duration" && <DurationTable data={topic.description} />}
         {topicId === "cost" && <CostTable data={topic.description} />}
         {briefParagraphs.length > 0 && (
-          <div className="mt-2 space-y-2 text-sm leading-relaxed text-white/75">
+          <div className="mt-3 max-w-3xl space-y-3 text-[15px] leading-relaxed text-white/70">
             <p>{briefParagraphs[0]}</p>
             {showBrief &&
               briefParagraphs.slice(1).map((paragraph) => (
@@ -435,7 +552,7 @@ function ProcessPanel({
               <button
                 type="button"
                 onClick={() => setShowBrief((open) => !open)}
-                className="text-xs font-semibold text-[#f7b928]"
+                className="text-sm font-semibold text-[#f7b928] hover:underline"
               >
                 {showBrief ? "Show less" : "Read the full brief"}
               </button>
@@ -443,20 +560,23 @@ function ProcessPanel({
           </div>
         )}
         {stepKey && (
-          <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
-            {steps[stepKey].map((step) => {
+          <ol className="mt-6 grid gap-x-8 border-t border-white/10 sm:grid-cols-2">
+            {steps[stepKey].map((step, index) => {
               const Icon = step.icon
               return (
-                <div
+                <li
                   key={step.title}
-                  className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2"
+                  className="flex items-center gap-3 border-b border-white/[0.07] py-3"
                 >
-                  {Icon ? <Icon className="h-3.5 w-3.5 shrink-0 text-[#33a137]" /> : null}
-                  <span className="text-[11px] leading-tight text-white/80">{step.title}</span>
-                </div>
+                  <span className="w-6 shrink-0 text-xs font-medium tabular-nums text-white/30">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {Icon ? <Icon className="h-4 w-4 shrink-0 text-[#33a137]" aria-hidden="true" /> : null}
+                  <span className="text-sm leading-snug text-white/85">{step.title}</span>
+                </li>
               )
             })}
-          </div>
+          </ol>
         )}
       </div>
     </div>
@@ -466,12 +586,12 @@ function ProcessPanel({
 function DurationTable({ data }) {
   if (!data?.rows) return null
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-white/10">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-white/5 text-[11px] uppercase tracking-wide text-white/50">
+    <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">
+      <table className="w-full text-left text-[15px]">
+        <thead className="bg-white/[0.04] text-[11px] uppercase tracking-[0.14em] text-white/45">
           <tr>
             {data.headers.map((header) => (
-              <th key={header || "size"} className="px-3 py-2 font-medium">
+              <th key={header || "size"} className="px-4 py-3 font-medium">
                 {header || "Size"}
               </th>
             ))}
@@ -481,7 +601,7 @@ function DurationTable({ data }) {
           {data.rows.map((row) => (
             <tr key={row[0]} className="border-t border-white/10">
               {row.map((cell, index) => (
-                <td key={`${row[0]}-${index}`} className="px-3 py-2.5 text-white/85">
+                <td key={`${row[0]}-${index}`} className={`px-4 py-3.5 ${index === 0 ? "font-medium text-white" : "tabular-nums text-white/75"}`}>
                   {cell}
                 </td>
               ))}
@@ -496,21 +616,21 @@ function DurationTable({ data }) {
 function CostTable({ data }) {
   if (!data?.rates) return null
   return (
-    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+    <div className="mt-5 grid gap-3 sm:grid-cols-2">
       <RateList title="Grey structure" rows={data.rates.grayStructure} />
       <RateList title="Finishing, from" rows={data.rates.finishing} />
-      {data.note && <p className="text-xs leading-relaxed text-white/55 sm:col-span-2">{data.note}</p>}
+      {data.note && <p className="text-[13px] leading-relaxed text-white/50 sm:col-span-2">{data.note}</p>}
     </div>
   )
 }
 
 function RateList({ title, rows }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">{title}</p>
-      <ul className="mt-2 space-y-1.5">
+      <ul className="mt-3 space-y-2">
         {rows.map((row) => (
-          <li key={row[0]} className="flex items-center justify-between gap-3 text-sm">
+          <li key={row[0]} className="flex items-center justify-between gap-3 border-t border-white/[0.06] pt-2 text-[15px] first:border-0 first:pt-0">
             <span className="text-white/75">{row[0]}</span>
             <span className="font-medium text-[#f7b928]">{row[1]}</span>
           </li>
@@ -533,7 +653,7 @@ function LayoutsPanel({
   downloadFile,
 }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-2">
           {["DHA", "LDA"].map((name) => (
@@ -541,7 +661,7 @@ function LayoutsPanel({
               key={name}
               type="button"
               onClick={() => setAuthority(name)}
-              className={`rounded-lg py-2 text-sm font-semibold ${
+              className={`rounded-xl py-2.5 text-sm font-semibold transition ${
                 authority === name
                   ? "bg-[#33a137] text-white"
                   : "bg-white/5 text-white/70 ring-1 ring-white/10"
@@ -557,7 +677,7 @@ function LayoutsPanel({
               key={item}
               type="button"
               onClick={() => setSize(item)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+              className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
                 size === item
                   ? "bg-white text-[#071018]"
                   : "bg-white/5 text-white/70 ring-1 ring-white/10"
@@ -567,7 +687,7 @@ function LayoutsPanel({
             </button>
           ))}
         </div>
-        <p className="text-xs text-white/45">
+        <p className="text-[13px] text-white/45">
           {`${pdfs.length} drawing${pdfs.length === 1 ? "" : "s"} · ${authority} · ${size}`}
         </p>
       </div>
@@ -585,7 +705,7 @@ function LayoutsPanel({
                   selectedFile === src ? "ring-[#f7b928]" : "ring-transparent"
                 }`}
               >
-                <img src={src} alt="" className="h-16 w-24 object-cover sm:h-20 sm:w-28" />
+                <Image src={src} alt="" width={144} height={96} sizes="144px" className="h-20 w-28 object-cover sm:h-24 sm:w-36" />
               </button>
             ))}
           </div>
@@ -600,7 +720,7 @@ function LayoutsPanel({
                   key={file}
                   type="button"
                   onClick={() => pickFile(file)}
-                  className={`truncate rounded-lg border px-3 py-2 text-left text-xs ${
+                  className={`truncate rounded-xl border px-3.5 py-2.5 text-left text-[13px] transition ${
                     active
                       ? "border-[#33a137] bg-[#33a137]/15 text-white"
                       : "border-white/10 bg-white/[0.03] text-white/75 hover:bg-white/[0.06]"
@@ -622,14 +742,14 @@ function LayoutsPanel({
             <button
               type="button"
               onClick={openFile}
-              className="rounded-lg bg-[#33a137] px-3 py-2 text-xs font-semibold text-white hover:bg-[#2b8a30]"
+              className="rounded-full bg-[#33a137] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018]"
             >
               Open
             </button>
             <button
               type="button"
               onClick={downloadFile}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               <Download className="h-3.5 w-3.5" />
               Download
@@ -669,12 +789,12 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4 lg:grid-cols-[1fr_220px]">
+    <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
       <div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {QUOTE_FIELDS.map((field) => (
             <label key={field.name} className="block">
-              <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-white/45">
+              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
                 {field.label}
               </span>
               <select
@@ -682,7 +802,7 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
                 value={quote[field.name]}
                 onChange={update}
                 required={field.name === "houseSize"}
-                className="w-full rounded-lg border border-white/10 bg-[#0c1824] px-2 py-2 text-xs text-white outline-none focus:border-[#33a137]"
+                className="w-full rounded-xl border border-white/10 bg-[#0c1824] px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#33a137]"
               >
                 <option value="">{field.name === "houseSize" ? "Select" : "Select"}</option>
                 {field.options.map((option) => (
@@ -694,9 +814,9 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
             </label>
           ))}
         </div>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-white/45">
+            <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
               Notes
             </span>
             <input
@@ -704,11 +824,11 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
               value={quote.notes}
               onChange={update}
               placeholder="Plot size, elevation, timeline"
-              className="w-full rounded-lg border border-white/10 bg-[#0c1824] px-3 py-2 text-xs text-white outline-none placeholder:text-white/30 focus:border-[#33a137]"
+              className="w-full rounded-xl border border-white/10 bg-[#0c1824] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#33a137]"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-white/45">
+            <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
               Phone
             </span>
             <input
@@ -718,15 +838,15 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
               value={quote.phone}
               onChange={update}
               placeholder="03xx xxxxxxx"
-              className="w-full rounded-lg border border-white/10 bg-[#0c1824] px-3 py-2 text-xs text-white outline-none placeholder:text-white/30 focus:border-[#33a137]"
+              className="w-full rounded-xl border border-white/10 bg-[#0c1824] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#33a137]"
             />
           </label>
         </div>
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-5 flex items-center gap-3">
           <button
             type="submit"
             disabled={status === "sending"}
-            className="rounded-lg bg-[#33a137] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018] disabled:opacity-60"
+            className="rounded-full bg-[#33a137] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018] disabled:opacity-60"
           >
             {status === "sending" ? "Sending…" : "Get quotation"}
           </button>
@@ -735,7 +855,7 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
           )}
         </div>
       </div>
-      <aside className="hidden rounded-xl border border-white/10 bg-white/[0.04] p-4 lg:block">
+      <aside className="hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:block">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f7b928]">
           What you get
         </p>

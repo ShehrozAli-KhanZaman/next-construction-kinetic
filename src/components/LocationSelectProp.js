@@ -15,8 +15,12 @@ const dropdownVariants = {
 const LocationSelect = ({ onChange, className = "w-full max-w-[275px]" }) => {
   const [selectedLocation, setSelectedLocation] = useState(null)
   const [compact, setCompact] = useState(false)
+  // react-select's server markup differs slightly from the client's
+  // (aria-activedescendant), so the control is mounted on the client only.
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    setMounted(true)
     const query = window.matchMedia("(min-width: 768px)")
     const apply = () => setCompact(query.matches)
     apply()
@@ -42,14 +46,22 @@ const LocationSelect = ({ onChange, className = "w-full max-w-[275px]" }) => {
       <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
         Location
       </label>
-      <Select
+      {!mounted ? (
+        <div
+          aria-hidden="true"
+          className="flex h-[42px] items-center rounded-xl border border-white/15 bg-[#0c1824]/80 px-2.5 text-xs text-white md:h-9 md:rounded-lg"
+        >
+          Select location
+        </div>
+      ) : (
+      <Select instanceId="location-select-prop"
         options={locationOptions}
         value={selectedLocation}
         onChange={handleAreaChange}
         isClearable
         placeholder="Select location"
         menuPosition="fixed"
-        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+        menuPortalTarget={document.body}
         styles={{
           control: (provided, state) => ({
             ...provided,
@@ -141,6 +153,7 @@ const LocationSelect = ({ onChange, className = "w-full max-w-[275px]" }) => {
           }),
         }}
       />
+      )}
     </motion.div>
   )
 }

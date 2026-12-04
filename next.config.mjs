@@ -17,6 +17,7 @@ const nextConfig = {
     return config
   },
   images: {
+    qualities: [70, 75],
     remotePatterns: [
       {
         protocol: "https",

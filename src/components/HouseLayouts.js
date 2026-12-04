@@ -226,7 +226,7 @@ const HouseLayouts = () => {
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 uppercase tracking-wide">
             Select PDF
           </h3>
-          <Select
+          <Select instanceId="house-layouts-select"
             options={pdfOptions}
             onChange={handlePdfSelect}
             placeholder="Choose a PDF..."

@@ -1,5 +1,6 @@
 // src/app/layout.js
 import "./globals.css"
+import { Suspense } from "react"
 import { Inter } from "next/font/google"
 import { ThemeProvider } from "@/context/ThemeContext"
 import { ActiveSectionProvider } from "@/context/ActiveSectionContext"
@@ -26,13 +27,15 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body className={inter.className}>
         <ThemeProvider>
           <ActiveSectionProvider>
             <ClientWrapper>
               <ConditionalLayout>
-                {children}
+                {/* Pages that read search params render client-side under this boundary;
+                    everything else (the homepage included) is fully server-rendered. */}
+                <Suspense fallback={null}>{children}</Suspense>
               </ConditionalLayout>
             </ClientWrapper>
           </ActiveSectionProvider>

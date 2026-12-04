@@ -102,19 +102,6 @@ body {
   animation: home-scroll 1.8s ease-in-out infinite;
 }
 
-.home-hero-photo {
-  animation: home-ken 32s ease-in-out infinite alternate;
-}
-
-@keyframes home-ken {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.07);
-  }
-}
-
 @keyframes home-scroll {
   0% {
     transform: scaleY(0.35);
@@ -343,6 +330,11 @@ section {
     padding-top: 3rem;
     padding-bottom: 3rem;
   }
+}
+
+/* react-toastify renders its container as a <section>; keep it out of the flow above. */
+section.Toastify {
+  padding: 0;
 }
 
 /* Fix for mobile preloader */
@@ -703,4 +695,11 @@ img {
 
 .pf-plot-icon:hover {
   background: #e7eefc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-grid,
+  .home-scroll span {
+    animation: none;
+  }
 }

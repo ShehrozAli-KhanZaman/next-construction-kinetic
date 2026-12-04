@@ -41,7 +41,7 @@ const LocationSelect = ({ onChange, paramName = "area" }) => {
 
   return (
     <div className="w-full max-w-[320px] md:max-w-[350px] lg:max-w-[400px]">
-      <Select
+      <Select instanceId="location-select"
         options={locationOptions}
         value={selectedLocation}
         onChange={handleAreaChange}

@@ -6,13 +6,11 @@ import { useRouter } from "next/navigation"
 import { toast } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
 import { ChevronDown, Search } from "lucide-react"
+import Image from "next/image"
 import LocationSelect from "../LocationSelectProp"
+import HeroMedia from "@/components/home/HeroMedia"
 
-const HERO_IMAGES = [
-  "/images/Maps/Kanal/DHA/E-DHA-1K-1.jpg",
-  "/images/Maps/Kanal/DHA/E-DHA-1K-2.jpg",
-  "/images/Maps/Kanal/DHA/E-DHA-1K-3.jpg",
-]
+const PLOT_FINDER_IMAGE = "/images/Maps/Kanal/DHA/E-DHA-1K-2.jpg"
 
 const propertyTypes = ["Plot", "House"]
 const PRICE_MIN = "0"
@@ -141,17 +139,12 @@ export default function PropertySearch() {
   return (
     <>
     <section id="home" className="relative h-[100svh] min-h-[680px] overflow-hidden">
-      <img
-        src={HERO_IMAGES[0]}
-        alt=""
-        className="home-hero-photo absolute inset-0 h-full w-full object-cover object-center"
-      />
-      <div className="absolute inset-0 bg-[#070b12]/45" />
+      <HeroMedia />
 
       <div className="relative z-10 mx-auto flex h-full w-full max-w-[680px] flex-col items-center justify-center px-4 pb-8 pt-24 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 18 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.9, ease }}
           className="w-full rounded-[28px] border border-white/10 bg-[#070b12]/92 px-4 py-6 text-center text-white shadow-[0_30px_90px_rgba(0,0,0,0.55)] sm:px-7 sm:py-8"
         >
@@ -166,12 +159,7 @@ export default function PropertySearch() {
             Search a listing here. The map for a specific plot is just below.
           </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.15, ease }}
-          className="mt-6 w-full overflow-visible text-left"
-        >
+        <div className="mt-6 w-full overflow-visible text-left">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:gap-2">
             <div className="grid h-[42px] grid-cols-2 rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10 md:h-9 md:w-[148px] md:shrink-0">
               {buttons.map((button) => {
@@ -295,7 +283,7 @@ export default function PropertySearch() {
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
         </motion.div>
       </div>
     </section>
@@ -303,10 +291,12 @@ export default function PropertySearch() {
     <section id="plot-finder" className="relative px-4 py-16 sm:px-6 sm:py-20">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-0 overflow-hidden rounded-3xl border border-white/10 bg-[#0c1420] lg:grid-cols-[1.05fr_0.95fr]">
         <div className="relative min-h-[260px] sm:min-h-[340px]">
-          <img
-            src={HERO_IMAGES[1]}
+          <Image
+            src={PLOT_FINDER_IMAGE}
             alt="A house located from the plot map"
-            className="absolute inset-0 h-full w-full object-cover"
+            fill
+            sizes="(min-width: 1024px) 600px, 100vw"
+            className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0c1420] via-transparent to-transparent lg:bg-gradient-to-r" />
         </div>

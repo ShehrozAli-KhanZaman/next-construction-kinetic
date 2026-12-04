@@ -1,26 +1,17 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { useTheme } from "@/context/ThemeContext"
 
+// Keeps the <html> theme class in sync. It renders children straight away so
+// pages are server-rendered and above-the-fold media (the hero poster) can
+// start loading before the JavaScript bundle has hydrated.
 export default function ClientWrapper({ children }) {
-  const [mounted, setMounted] = useState(false)
   const { theme } = useTheme()
 
   useEffect(() => {
-    setMounted(true)
-    // Add or remove dark class based on theme
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark")
-    } else {
-      document.documentElement.classList.remove("dark")
-    }
+    document.documentElement.classList.toggle("dark", theme === "dark")
   }, [theme])
-
-  // Prevent hydration mismatch by not rendering until mounted
-  if (!mounted) {
-    return null
-  }
 
   return children
 }
