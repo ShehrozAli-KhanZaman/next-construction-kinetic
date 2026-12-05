@@ -658,6 +658,13 @@ img {
   font-weight: 600;
 }
 
+.pf-plot-card-contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 4px;
+}
+
 .pf-plot-card-actions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -695,6 +702,14 @@ img {
 
 .pf-plot-icon:hover {
   background: #e7eefc;
+}
+
+a.pf-plot-icon.pf-plot-icon-call {
+  color: #0a113b;
+}
+
+a.pf-plot-icon.pf-plot-icon-wa {
+  color: #25d366;
 }
 
 @media (prefers-reduced-motion: reduce) {

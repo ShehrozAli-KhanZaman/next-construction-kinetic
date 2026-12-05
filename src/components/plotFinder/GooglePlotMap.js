@@ -81,6 +81,12 @@ const DRIVE_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 3 3 10.5l7.1 2.4L12.5 20 21 3z"/></svg>'
 const COPY_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2zm2-2v2h6a2 2 0 0 1 2 2v8h2V5H10zM6 9v10h8V9H6z"/></svg>'
+const CALL_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 7a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .57 3.6 1 1 0 0 1-.25 1L6.6 10.8z"/></svg>'
+const WHATSAPP_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10 10 0 0 0 4.65 1.16h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.9c-.24.68-1.4 1.25-1.94 1.33-.5.07-1.12.1-1.81-.11-.41-.13-.95-.31-1.64-.61-2.88-1.25-4.76-4.16-4.9-4.35-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.37c.24-.26.64-.38 1.02-.38.12 0 .23 0 .33.01.3.01.45.03.65.5.24.58.82 2 .89 2.15.07.14.12.32.02.51-.1.19-.14.31-.28.48-.14.16-.3.37-.42.49-.14.14-.29.29-.12.56.16.26.73 1.2 1.57 1.95 1.08.96 1.99 1.26 2.27 1.4.28.14.44.12.6-.07.17-.19.7-.81.88-1.09.19-.28.38-.23.64-.14.26.1 1.66.78 1.94.92.29.14.48.21.55.33.07.12.07.68-.17 1.36z"/></svg>'
+
+const OFFICE_PHONE = "923204300002"
 
 function iconAction(tag, label, svg, title) {
   const element = node(tag, "pf-plot-icon")
@@ -130,9 +136,22 @@ function buildPlotCard(plot) {
     )
   })
 
+  const call = iconAction("a", "Call", CALL_ICON, "Call")
+  call.classList.add("pf-plot-icon-call")
+  call.href = `tel:+${OFFICE_PHONE}`
+
+  const whatsapp = iconAction("a", "WhatsApp", WHATSAPP_ICON, "WhatsApp")
+  whatsapp.classList.add("pf-plot-icon-wa")
+  whatsapp.href = `https://wa.me/${OFFICE_PHONE}`
+  whatsapp.target = "_blank"
+  whatsapp.rel = "noreferrer"
+
+  const contact = node("div", "pf-plot-card-contact")
+  contact.append(call, whatsapp)
+
   const actions = node("div", "pf-plot-card-actions")
   actions.append(open, navigate, copy)
-  card.append(actions)
+  card.append(actions, contact)
   return card
 }
 
