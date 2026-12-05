@@ -64,6 +64,7 @@ export function fetchPlotMapMarkers(params, signal) {
       north: Number(params.north.toFixed(5)),
       zoom: Number(params.zoom.toFixed(2)),
       listing: params.listing,
+      inventory: "realtor",
     },
     signal
   )
