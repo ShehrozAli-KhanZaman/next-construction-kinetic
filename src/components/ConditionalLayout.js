@@ -12,8 +12,9 @@ export default function ConditionalLayout({ children }) {
     const isPrivacyPolicyRoute = pathname?.startsWith('/privacy-policy');
     const isMapRoute = pathname?.startsWith('/map');
     const isPlotFinder = pathname?.startsWith('/plot-finder');
+    const isRealtorMfiAdmin = pathname?.startsWith('/realtormfi-admin');
 
-    if (isAdminRoute || isPrivacyPolicyRoute || isMapRoute || isPlotFinder) {
+    if (isAdminRoute || isPrivacyPolicyRoute || isMapRoute || isPlotFinder || isRealtorMfiAdmin) {
         // For admin routes, only render children without navbar and floating button
         return <>{children}</>;
     }

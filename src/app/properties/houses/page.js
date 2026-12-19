@@ -1,356 +1,201 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { HouseDataApi } from "@/utils/propertyApi"
-import { formatPrice, formatSize } from "@/utils/formatUtils"
-import { Filter, Moon, Sun } from "lucide-react"
-import ContactButtons from "@/components/ui/ContactButtons"
-import PaginationControls from "@/components/ui/PaginationControls"
-import FilterBar from "@/components/FilterBar"
-import LocationSelect from "@/components/ui/LocationSelect"
-import ContactPopup from "@/components/ui/ContactPopup"
+import { useEffect, useMemo, useState } from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { Home, Search, SlidersHorizontal, X } from "lucide-react"
+import SizeRow from "@/components/realtormfi/SizeRow"
+import { fetchFilters, fetchSections } from "@/utils/realtormfiApi"
+
+const PER_SECTION = 12
+const SORTS = [
+  { value: "newest", label: "Newest first" },
+  { value: "price_asc", label: "Price: low to high" },
+  { value: "price_desc", label: "Price: high to low" },
+]
+
+function SkeletonRow() {
+  return (
+    <div className="animate-pulse">
+      <div className="mb-4 h-8 w-40 rounded-lg bg-white/10" />
+      <div className="flex gap-5 overflow-hidden">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="w-[82vw] max-w-[340px] shrink-0 overflow-hidden rounded-2xl bg-white/5 sm:w-[320px] lg:w-[340px]">
+            <div className="aspect-[4/3] bg-white/10" />
+            <div className="space-y-3 p-4">
+              <div className="h-4 w-2/3 rounded bg-white/10" />
+              <div className="h-3 w-1/2 rounded bg-white/10" />
+              <div className="h-3 w-3/4 rounded bg-white/10" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function HousesPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const [loading, setLoading] = useState(true)
+  const pathname = usePathname()
+
+  // house_location is the parameter older links (homepage search) use for the area.
+  const area = searchParams.get("area") || searchParams.get("house_location") || ""
+  const q = searchParams.get("q") || ""
+  const sort = searchParams.get("sort") || "newest"
+
+  const [searchText, setSearchText] = useState(q)
+  const [sections, setSections] = useState(null)
+  const [filterOptions, setFilterOptions] = useState({ sizes: [], areas: [] })
   const [error, setError] = useState(null)
-  const [houses, setHouses] = useState([])
-  const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [itemsPerPage, setItemsPerPage] = useState(10)
-  const [totalItems, setTotalItems] = useState(0)
-  const [id, setId] = useState([])
-  const [isPopupOpen, setIsPopupOpen] = useState(false)
-  const [sortConfig, setSortConfig] = useState({
-    key: null,
-    direction: "asc",
-  })
-  const [filtersVisible, setFiltersVisible] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  const filters = useMemo(() => ({ area, q, sort }), [area, q, sort])
+
+  useEffect(() => setSearchText(q), [q])
 
   useEffect(() => {
-    const fetchHouses = async () => {
-      try {
-        setLoading(true)
-        const paramMap = {
-          house_location: "house_location",
-          size_min: "min_size",
-          size_max: "max_size",
-          price_min: "min_price",
-          price_max: "max_price",
-          pool: "all",
-        }
+    const controller = new AbortController()
+    fetchFilters(controller.signal)
+      .then(setFilterOptions)
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
 
-        const params = Object.entries(paramMap).reduce(
-          (acc, [key, param]) => {
-            const value = searchParams.get(param)
-            if (value !== null && value !== "") {
-              acc[key] = value
-            }
-            return acc
-          },
-          { page: currentPage }
-        )
+  useEffect(() => {
+    const controller = new AbortController()
+    setSections(null)
+    setError(null)
+    fetchSections({ ...filters, per_section: PER_SECTION }, controller.signal)
+      .then((data) => setSections(data.sections))
+      .catch((e) => e.name !== "AbortError" && setError(e.message))
+    return () => controller.abort()
+  }, [filters, reloadKey])
 
-        const result = await HouseDataApi(params)
-
-        if (result && result.data && result.data.prop_page) {
-          if (
-            result.data.prop_page.Houses &&
-            Array.isArray(result.data.prop_page.Houses)
-          ) {
-            setHouses(result.data.prop_page.Houses)
-            setTotalPages(result.data.prop_page.metadata.total_pages)
-            setItemsPerPage(result.data.prop_page.metadata.prop_per_page)
-            setTotalItems(result.data.prop_page.metadata.total_prop)
-            setError(null)
-          } else {
-            setError("No houses found")
-            setHouses([])
-          }
-        } else {
-          setError("No houses found")
-          setHouses([])
-        }
-      } catch (err) {
-        setError("Failed to fetch houses. Please try again.")
-        console.error("Error fetching houses:", err)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchHouses()
-  }, [searchParams, currentPage])
-
-  const handleSort = (key) => {
-    let direction = "asc"
-    if (sortConfig.key === key && sortConfig.direction === "asc") {
-      direction = "desc"
-    }
-    setSortConfig({ key, direction })
+  const setParams = (updates) => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete("house_location")
+    Object.entries(updates).forEach(([key, value]) => (value ? params.set(key, value) : params.delete(key)))
+    const text = params.toString()
+    router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false })
   }
 
-  const sortedHouses = [...houses].sort((a, b) => {
-    if (sortConfig.key) {
-      const valueA = a[sortConfig.key] || ""
-      const valueB = b[sortConfig.key] || ""
-      if (valueA < valueB) {
-        return sortConfig.direction === "asc" ? -1 : 1
-      }
-      if (valueA > valueB) {
-        return sortConfig.direction === "asc" ? 1 : -1
-      }
-    }
-    return 0
-  })
+  // Debounced search.
+  useEffect(() => {
+    if (searchText === q) return
+    const timer = setTimeout(() => setParams({ q: searchText.trim() }), 400)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchText])
 
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1)
-    }
-  }
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1)
-    }
-  }
-
-  const [tableTheme, setTableTheme] = useState("dark")
-
-  const toggleTableTheme = () => {
-    setTableTheme((prev) => (prev === "dark" ? "light" : "dark"))
-  }
-
-  const updateUrlParams = (updatedFilters) => {
-    const params = new URLSearchParams(searchParams)
-    Object.entries(updatedFilters).forEach(([key, value]) => {
-      if (value) {
-        params.set(key, value)
-      } else {
-        params.delete(key)
-      }
-    })
-    router.push(`?${params.toString()}`)
-  }
-
-  const isDark = tableTheme === "dark"
-  const handleFiltersChange = (filters) => {
-    updateUrlParams(filters)
-  }
+  const total = sections?.reduce((sum, s) => sum + s.total, 0) ?? 0
+  const hasFilters = Boolean(area || q)
 
   return (
-    <div className="min-h-screen bg-gray-900">
-      <div className="pt-20 px-1">
-        <div className="max-w-7xl">
-          <div className="bg-gray-800 rounded-lg shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              {/* Desktop Header: Single row with h2, location select, buttons */}
-              <div className="px-4 hidden sm:block">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold text-white rounded-lg px-4 py-3 shadow-md">
-                    House Listings
-                  </h2>
-                  <LocationSelect
-                    onChange={handleFiltersChange}
-                    paramName="house_location"
-                  />
-                  <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => setFiltersVisible(!filtersVisible)}
-                      className="px-4 py-2 text-white rounded-full shadow-lg hover:scale-110 transition-transform duration-300">
-                      <Filter size={20} />
-                    </button>
-                    <button
-                      onClick={toggleTableTheme}
-                      className="flex items-center justify-center px-4 py-2 text-white hover:bg-primary/80 rounded-full shadow-lg transform transition-all duration-300 ease-in-out hover:scale-110">
-                      {isDark ? (
-                        <Sun
-                          size={20}
-                          className="transition-transform duration-300 ease-in-out transform hover:rotate-180"
-                        />
-                      ) : (
-                        <Moon
-                          size={20}
-                          className="transition-transform duration-300 ease-in-out transform hover:rotate-180"
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-              {/* Mobile Header: Two rows (h2 + buttons, then location select) */}
-              <div className="px-4 sm:hidden">
-                <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-xl font-semibold text-white rounded-lg px-4 py-3 shadow-md">
-                    House Listings
-                  </h2>
-                  <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => setFiltersVisible(!filtersVisible)}
-                      className="px-4 py-2 text-white rounded-full shadow-lg hover:scale-110 transition-transform duration-300">
-                      <Filter size={20} />
-                    </button>
-                    <button
-                      onClick={toggleTableTheme}
-                      className="flex items-center justify-center px-4 py-2 text-white hover:bg-primary/80 rounded-full shadow-lg transform transition-all duration-300 ease-in-out hover:scale-110">
-                      {isDark ? (
-                        <Sun
-                          size={20}
-                          className="transition-transform duration-300 ease-in-out transform hover:rotate-180"
-                        />
-                      ) : (
-                        <Moon
-                          size={20}
-                          className="transition-transform duration-300 ease-in-out transform hover:rotate-180"
-                        />
-                      )}
-                    </button>
-                  </div>
-                </div>
-                <LocationSelect
-                  onChange={handleFiltersChange}
-                  paramName="house_location"
-                />
-              </div>
-              <FilterBar
-                onChange={handleFiltersChange}
-                filtersVisible={filtersVisible}
+    <main className="min-h-screen overflow-x-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 pb-24 text-white">
+      <header className="relative overflow-hidden border-b border-white/10">
+        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-28 sm:px-6">
+          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-amber-300">Realtor MFI · DHA Lahore</p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Houses for sale</h1>
+          <p className="mt-3 max-w-2xl text-slate-300">
+            Hand-picked houses, updated daily. Browse by size, swipe through each row, and open any house for the full photo gallery.
+          </p>
+
+          <div className="mt-8 grid gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10 backdrop-blur sm:grid-cols-[1fr_auto_auto]">
+            <label className="relative flex items-center">
+              <Search size={18} className="pointer-events-none absolute left-3 text-slate-400" />
+              <input
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Search area, house number, price or ID"
+                className="h-11 w-full rounded-xl bg-slate-900/70 pl-10 pr-9 text-sm text-white placeholder:text-slate-500 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              {loading ? (
-                <div className="flex justify-center items-center h-96">
-                  <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary"></div>
-                </div>
-              ) : error ? (
-                <div className="p-4 text-center text-red-400">{error}</div>
-              ) : (
-                <table
-                  className={`min-w-full ${
-                    isDark
-                      ? "bg-gray-900 text-white"
-                      : "bg-white text-gray-900 border border-gray-300"
-                  } rounded-lg shadow-md overflow-hidden`}>
-                  <thead
-                    className={`sticky top-0 z-10 ${
-                      isDark
-                        ? "bg-gray-800 text-gray-300"
-                        : "bg-gray-100 text-gray-700"
-                    }`}>
-                    <tr className="text-sm font-semibold">
-                      <th
-                        className="px-4 py-3 text-center cursor-pointer"
-                        onClick={() => handleSort("house_date")}>
-                        Last Updated{" "}
-                        {sortConfig.key === "house_date" &&
-                          (sortConfig.direction === "asc" ? "↑" : "↓")}
-                      </th>
-                      {!searchParams.get("house_location") && (
-                        <th
-                          className="px-4 py-3 text-center cursor-pointer"
-                          onClick={() => handleSort("house_location")}>
-                          Area{" "}
-                          {sortConfig.key === "house_location" &&
-                            (sortConfig.direction === "asc" ? "↑" : "↓")}
-                        </th>
-                      )}
-                      <th
-                        className="px-4 py-3 text-center cursor-pointer"
-                        onClick={() => handleSort("house_number")}>
-                        House No{" "}
-                        {sortConfig.key === "house_number" &&
-                          (sortConfig.direction === "asc" ? "↑" : "↓")}
-                      </th>
-                      <th
-                        className="px-4 py-3 text-center cursor-pointer"
-                        onClick={() => handleSort("house_price")}>
-                        Price{" "}
-                        {sortConfig.key === "house_price" &&
-                          (sortConfig.direction === "asc" ? "↑" : "↓")}
-                      </th>
-                      <th
-                        className="px-4 py-3 text-center cursor-pointer"
-                        onClick={() => handleSort("house_size")}>
-                        Size{" "}
-                        {sortConfig.key === "house_size" &&
-                          (sortConfig.direction === "asc" ? "↑" : "↓")}
-                      </th>
-                      <th className="px-4 py-3 text-center">Beds</th>
-                      <th className="px-4 py-3 text-center">Baths</th>
-                      <th className="px-4 py-3 text-center">Old/New</th>
-                      <th className="px-4 py-3 text-center">Details</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sortedHouses.map((house, index) => (
-                      <tr
-                        key={index}
-                        className={`text-sm transition-all ${
-                          isDark
-                            ? index % 2 === 0
-                              ? "bg-gray-900 hover:bg-gray-800"
-                              : "bg-gray-800 hover:bg-gray-700"
-                            : index % 2 === 0
-                            ? "bg-white hover:bg-gray-100"
-                            : "bg-gray-100 hover:bg-gray-200"
-                        } text-center`}>
-                        <td className="px-4 py-1">
-                          {new Date(
-                            house.house_last_updated
-                          ).toLocaleDateString()}
-                        </td>
-                        {!searchParams.get("house_location") && (
-                          <td className="px-4 py-1 whitespace-nowrap">
-                            {house.house_location || ""}
-                          </td>
-                        )}
-                        <td className="px-4 py-1 whitespace-nowrap">
-                          {house.house_number}
-                        </td>
-                        <td className="px-4 py-1 whitespace-nowrap">
-                          {formatPrice(house.house_price)}
-                        </td>
-                        <td className="px-4 py-1 whitespace-nowrap">
-                          {formatSize(house.house_size)}
-                        </td>
-                        <td className="px-4 py-1">{house.house_beds}</td>
-                        <td className="px-4 py-1">{house.house_baths}</td>
-                        <td className="px-4 py-1 whitespace-nowrap">
-                          {house.house_type}
-                        </td>
-                        <td className="px-4 py-1">
-                          <ContactButtons
-                            propertyType={"HOUSE"}
-                            propertyId={house.house_id}
-                            setIsPopupOpen={setIsPopupOpen}
-                            setId={setId}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              {searchText && (
+                <button type="button" onClick={() => setSearchText("")} className="absolute right-2 p-1 text-slate-400 hover:text-white" aria-label="Clear search">
+                  <X size={16} />
+                </button>
               )}
-            </div>
-            {isPopupOpen && (
-              <ContactPopup
-                id={id}
-                onClose={() => setIsPopupOpen(false)}
-                propertyType={"HOUSE"}
-              />
-            )}
-            {totalItems > itemsPerPage && (
-              <PaginationControls
-                currentPage={currentPage}
-                totalPages={totalPages}
-                handlePreviousPage={handlePreviousPage}
-                handleNextPage={handleNextPage}
-              />
+            </label>
+            <select
+              value={area}
+              onChange={(e) => setParams({ area: e.target.value })}
+              className="h-11 rounded-xl bg-slate-900/70 px-3 text-sm text-white ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Area">
+              <option value="">All areas</option>
+              {area && !filterOptions.areas.some((a) => a.area === area) && <option value={area}>{area}</option>}
+              {filterOptions.areas.map((a) => (
+                <option key={a.area} value={a.area}>
+                  {a.area} ({a.count})
+                </option>
+              ))}
+            </select>
+            <label className="flex items-center gap-2">
+              <SlidersHorizontal size={18} className="text-slate-400" />
+              <select
+                value={sort}
+                onChange={(e) => setParams({ sort: e.target.value === "newest" ? "" : e.target.value })}
+                className="h-11 rounded-xl bg-slate-900/70 px-3 text-sm text-white ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                aria-label="Sort">
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {sections && sections.length > 1 && (
+            <nav className="mt-5 flex flex-wrap gap-2" aria-label="Jump to size">
+              {sections.map((s) => (
+                <a
+                  key={s.size_label}
+                  href={`#size-${s.size_label.replace(/\s+/g, "-").toLowerCase()}`}
+                  className="rounded-full bg-white/5 px-4 py-1.5 text-sm text-slate-200 ring-1 ring-white/10 transition hover:bg-amber-400 hover:text-slate-900">
+                  {s.size_label} <span className="opacity-60">· {s.total}</span>
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl space-y-14 px-4 pt-12 sm:px-6">
+        {error ? (
+          <div className="rounded-2xl bg-red-500/10 p-8 text-center ring-1 ring-red-500/30">
+            <p className="text-red-200">{error}</p>
+            <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="mt-4 rounded-full bg-white/10 px-5 py-2 text-sm hover:bg-white/20">
+              Try again
+            </button>
+          </div>
+        ) : sections === null ? (
+          <>
+            <SkeletonRow />
+            <SkeletonRow />
+          </>
+        ) : sections.length === 0 ? (
+          <div className="rounded-2xl bg-white/5 p-12 text-center ring-1 ring-white/10">
+            <Home className="mx-auto text-slate-500" size={40} />
+            <p className="mt-4 text-lg font-semibold">No houses match your search</p>
+            {hasFilters && (
+              <button type="button" onClick={() => setParams({ area: "", q: "" })} className="mt-4 rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold hover:bg-blue-500">
+                Clear filters
+              </button>
             )}
           </div>
-        </div>
+        ) : (
+          <>
+            <p className="-mb-6 text-sm text-slate-400">
+              {total} {total === 1 ? "house" : "houses"}
+              {hasFilters ? " match your search" : " available"}
+            </p>
+            {sections.map((section) => (
+              <SizeRow key={`${section.size_label}-${area}-${q}-${sort}`} section={section} filters={filters} perPage={PER_SECTION} />
+            ))}
+          </>
+        )}
       </div>
-    </div>
+    </main>
   )
 }
