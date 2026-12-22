@@ -3,7 +3,7 @@
 import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
 import { ArrowRight, Building2, CheckCircle2, MapPin } from "lucide-react"
-import { DARK_PANEL, Eyebrow, HOME_CONTAINER, HOME_HEADING, HOME_SECTION, PANEL_PADDING, PanelGlows } from "@/components/home/homeLayout"
+import { CTA_BASE, DARK_PANEL, Eyebrow, HOME_CONTAINER, HOME_HEADING, HOME_SECTION, PANEL_PADDING, PanelGlows } from "@/components/home/homeLayout"
 
 const featuredProject = {
   title: "The Springs Apartment Homes",
@@ -43,7 +43,7 @@ export default function Projects() {
         className={`${HOME_CONTAINER} ${DARK_PANEL}`}>
         <PanelGlows />
         <div className={`relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 ${PANEL_PADDING}`}>
-          <div className="relative overflow-hidden rounded-2xl bg-black shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)] ring-1 ring-white/10 sm:rounded-3xl">
+          <div className="relative overflow-hidden rounded-2xl bg-black shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)] ring-1 ring-white/10 sm:rounded-[20px]">
             <div className="relative aspect-video">
               <iframe
                 src="https://www.youtube.com/embed/WdJnuc3SQKI?mute=1&loop=1&playlist=WdJnuc3SQKI"
@@ -77,7 +77,7 @@ export default function Projects() {
               <button
                 type="button"
                 onClick={handleExplore}
-                className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#071018] shadow-lg shadow-black/30 transition hover:bg-[#f7b928]">
+                className={`${CTA_BASE} bg-white text-[#071018] shadow-lg shadow-black/30 hover:bg-[#f7b928]`}>
                 View project
                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
               </button>

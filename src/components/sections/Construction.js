@@ -301,7 +301,7 @@ export default function Construction() {
               id={STAGE_ID}
               role="region"
               aria-labelledby={`construction-step-${view}`}
-              className="overflow-hidden rounded-[20px] border border-white/10 bg-[#07101a]/80 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.7)] sm:rounded-[24px]"
+              className="overflow-hidden rounded-[18px] border border-white/10 bg-[#07101a]/80 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.7)] sm:rounded-[20px]"
             >
               <motion.div
                 key={view}

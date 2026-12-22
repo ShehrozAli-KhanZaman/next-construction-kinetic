@@ -7,6 +7,7 @@ import FeaturedHouses from "@/components/sections/FeaturedHouses"
 import PlotFinderShowcase from "@/components/sections/PlotFinderShowcase"
 import Projects from "@/components/sections/Projects"
 import Construction from "@/components/sections/Construction"
+import HomeFooter from "@/components/home/HomeFooter"
 import { useActiveSection } from "@/context/ActiveSectionContext"
 
 export default function Home() {
@@ -37,6 +38,7 @@ export default function Home() {
         <FeaturedHouses />
         <Projects />
         <Construction />
+        <HomeFooter />
       </div>
     </div>
   )

@@ -6,7 +6,7 @@ import { motion } from "framer-motion"
 import { ArrowRight, CalendarClock, ChevronLeft, ChevronRight, Home, MapPin, Ruler } from "lucide-react"
 import PropertyCard from "@/components/realtormfi/PropertyCard"
 import { fetchFilters, fetchHouses, sizeName } from "@/utils/realtormfiApi"
-import { Eyebrow, HOME_CONTAINER, HOME_HEADING, HOME_SECTION, LIGHT_PANEL, PANEL_PADDING, PanelGlows } from "@/components/home/homeLayout"
+import { CTA_BASE, Eyebrow, HOME_CONTAINER, HOME_HEADING, HOME_SECTION, LIGHT_PANEL, PANEL_PADDING, PanelGlows } from "@/components/home/homeLayout"
 
 // Home page strip of RealtorMFI houses for sale: size tabs (largest first) and a sideways row
 // of the newest listings, with houses that already have photos shown first. Data is only
@@ -128,6 +128,11 @@ export default function FeaturedHouses() {
 
   return (
     <section id="houses" ref={sectionRef} className={HOME_SECTION} aria-labelledby="houses-title">
+      {/* Warm halo so the one light panel blends into the dark page. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[75%] max-w-[72rem] -translate-y-1/2 rounded-full bg-[#f7b928]/[0.08] blur-[120px]"
+      />
       <motion.div
         variants={reveal}
         initial="hidden"
@@ -230,8 +235,8 @@ export default function FeaturedHouses() {
             <p className="text-sm text-slate-500">Call or WhatsApp the agent directly from any listing.</p>
             <Link
               href={viewAllHref}
-              className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:bg-[#33a137]">
-              Browse all houses <ArrowRight size={16} />
+              className={`${CTA_BASE} bg-slate-900 text-white shadow-lg shadow-slate-900/20 hover:bg-[#33a137]`}>
+              Browse all houses <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
             </Link>
           </div>
         </div>

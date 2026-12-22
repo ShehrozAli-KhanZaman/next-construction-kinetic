@@ -95,7 +95,7 @@ export default function NavBar() {
               ? "bg-white/95 shadow-md backdrop-blur-md dark:bg-gray-900/95"
               : "bg-transparent py-2"
         }`}>
-        <div className="justify-between px-4 mx-auto lg:max-w-7xl md:items-center md:flex md:px-8">
+        <div className="justify-between px-4 mx-auto lg:max-w-[80rem] md:items-center md:flex md:px-8">
           {/* MOBILE MENU */}
           <div className="flex justify-between items-center md:hidden">
             <Link

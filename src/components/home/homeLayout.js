@@ -8,13 +8,15 @@ export const HOME_SECTION = "relative px-4 py-6 sm:px-6 sm:py-10"
 /** Centred content width shared by all panels (1216px). */
 export const HOME_CONTAINER = "relative mx-auto w-full max-w-[76rem]"
 
-const PANEL_BASE = "relative overflow-hidden rounded-[28px] sm:rounded-[32px]"
+// One corner radius for every panel. Dark panels get a brighter top edge so their corners read
+// as clearly as the light panel's against the dark page.
+const PANEL_BASE = "relative overflow-hidden rounded-[24px] sm:rounded-[28px]"
 
 /** Dark panel: plot finder, projects, construction. */
-export const DARK_PANEL = `${PANEL_BASE} bg-gradient-to-br from-[#0f1c2e] via-[#0b1523] to-[#0a1814] ring-1 ring-white/10 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.75)]`
+export const DARK_PANEL = `${PANEL_BASE} bg-gradient-to-br from-[#111f33] via-[#0c1726] to-[#0b1a17] ring-1 ring-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_40px_120px_-40px_rgba(0,0,0,0.8)]`
 
 /** Light panel: the houses section, the one bright stop between dark panels. */
-export const LIGHT_PANEL = `${PANEL_BASE} bg-gradient-to-br from-[#fff8ea] via-white to-[#eef5ff] text-slate-900 ring-1 ring-white/20 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)]`
+export const LIGHT_PANEL = `${PANEL_BASE} bg-gradient-to-br from-[#fbf5e9] via-[#f7f8fa] to-[#e9f0f8] text-slate-900 ring-1 ring-white/[0.14] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.8)]`
 
 /** Inner padding of a panel. */
 export const PANEL_PADDING = "p-5 sm:p-10 lg:p-14"
@@ -51,3 +53,7 @@ export function PanelGlows({ tone = "dark" }) {
     </>
   )
 }
+
+/** Primary call-to-action pill, same shape in every section. */
+export const CTA_BASE =
+  "group inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]/70"

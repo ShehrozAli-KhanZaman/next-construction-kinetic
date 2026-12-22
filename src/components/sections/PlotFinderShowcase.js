@@ -27,9 +27,9 @@ function OpenFinderButton({ className = "" }) {
   return (
     <Link
       href="/plot-finder"
-      className={`group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#2f9a33] to-[#3fb544] py-3.5 pl-3.5 pr-6 text-base font-semibold text-white shadow-[0_18px_40px_-12px_rgba(51,161,55,0.65)] ring-1 ring-white/15 transition duration-300 hover:-translate-y-0.5 hover:from-[#f7b928] hover:to-[#ffcf4d] hover:text-[#071018] hover:shadow-[0_22px_44px_-12px_rgba(247,185,40,0.6)] ${className}`}>
+      className={`group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-[#2f9a33] to-[#3fb544] py-2.5 pl-2.5 pr-7 text-base font-semibold text-white shadow-[0_18px_40px_-12px_rgba(51,161,55,0.65)] ring-1 ring-white/15 transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]/70 hover:from-[#f7b928] hover:to-[#ffcf4d] hover:text-[#071018] hover:shadow-[0_22px_44px_-12px_rgba(247,185,40,0.6)] ${className}`}>
       <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/25 opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100" />
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 transition group-hover:bg-[#071018]/10">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 transition group-hover:bg-[#071018]/10">
         <MapPin size={18} strokeWidth={2.4} />
       </span>
       Open Plot Finder
@@ -59,8 +59,8 @@ const TARGET = { x: 370, y: 196, w: 46, h: 56 }
 function MapPreview({ animate }) {
   return (
     <div className="relative">
-      <div className="absolute -inset-6 rounded-[36px] bg-gradient-to-br from-[#33a137]/25 via-transparent to-[#f7b928]/20 blur-2xl" />
-      <div className="relative overflow-hidden rounded-[28px] bg-[#f4f6f9] ring-1 ring-white/20 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] transition duration-500 group-hover:ring-[#f7b928]/60 group-hover:shadow-[0_48px_90px_-30px_rgba(0,0,0,0.9)]">
+      <div className="absolute -inset-6 rounded-[32px] bg-gradient-to-br from-[#33a137]/25 via-transparent to-[#f7b928]/20 blur-2xl" />
+      <div className="relative overflow-hidden rounded-[20px] bg-[#f4f6f9] ring-1 ring-white/20 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] transition duration-500 group-hover:ring-[#f7b928]/60 group-hover:shadow-[0_48px_90px_-30px_rgba(0,0,0,0.9)]">
         <svg viewBox="0 0 600 450" className="block h-auto w-full" role="img" aria-label="Illustration of a plot highlighted on a block map">
           <defs>
             <pattern id="pf-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -222,7 +222,7 @@ export default function PlotFinderShowcase() {
             <Link
               href="/plot-finder"
               aria-label="Open Plot Finder"
-              className="group block rounded-[28px] transition duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]">
+              className="group block rounded-[20px] transition duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]">
               <MapPreview animate={animate} />
             </Link>
             <OpenFinderButton className="mt-5 w-full lg:hidden" />
