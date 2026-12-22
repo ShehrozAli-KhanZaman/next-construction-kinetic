@@ -6,11 +6,8 @@ import { useRouter } from "next/navigation"
 import { toast } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
 import { ChevronDown, Search } from "lucide-react"
-import Image from "next/image"
 import LocationSelect from "../LocationSelectProp"
 import HeroMedia from "@/components/home/HeroMedia"
-
-const PLOT_FINDER_IMAGE = "/images/Maps/Kanal/DHA/E-DHA-1K-2.jpg"
 
 const propertyTypes = ["Plot", "House"]
 const PRICE_MIN = "0"
@@ -119,11 +116,6 @@ export default function PropertySearch() {
       setSelectedId(2)
       handleChange("propertyType", "House")
     })
-
-  const handleOptionC = () => {
-    router.push("/plot-finder")
-    return Promise.resolve()
-  }
 
   const buttons = [
     { id: 1, label: "Buy", onPress: handleOptionA },
@@ -288,38 +280,6 @@ export default function PropertySearch() {
       </div>
     </section>
 
-    <section id="plot-finder" className="relative px-4 py-16 sm:px-6 sm:py-20">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-0 overflow-hidden rounded-3xl border border-white/10 bg-[#0c1420] lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="relative min-h-[260px] sm:min-h-[340px]">
-          <Image
-            src={PLOT_FINDER_IMAGE}
-            alt="A house located from the plot map"
-            fill
-            sizes="(min-width: 1024px) 600px, 100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0c1420] via-transparent to-transparent lg:bg-gradient-to-r" />
-        </div>
-        <div className="flex flex-col justify-center p-6 sm:p-10">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
-            Plot finder
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Find the exact plot on the map.
-          </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
-            Choose the area, the block, and the plot number. The map moves there, with the plots around it.
-          </p>
-          <button
-            type="button"
-            onClick={handleOptionC}
-            className="mt-7 w-fit rounded-full bg-[#33a137] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018]"
-          >
-            Open plot finder
-          </button>
-        </div>
-      </div>
-    </section>
     </>
   )
 }

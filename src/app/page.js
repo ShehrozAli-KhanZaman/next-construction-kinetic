@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import { ToastContainer } from "react-toastify"
 import PropertySearch from "@/components/sections/PropertySearch"
 import FeaturedHouses from "@/components/sections/FeaturedHouses"
+import PlotFinderShowcase from "@/components/sections/PlotFinderShowcase"
 import Projects from "@/components/sections/Projects"
 import Construction from "@/components/sections/Construction"
 import { useActiveSection } from "@/context/ActiveSectionContext"
@@ -32,6 +33,7 @@ export default function Home() {
       </div>
       <div className="relative z-10">
         <PropertySearch />
+        <PlotFinderShowcase />
         <FeaturedHouses />
         <Projects />
         <Construction />
