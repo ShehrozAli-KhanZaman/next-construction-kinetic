@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ImageOff, Search, X } from "lucide-react"
 import AdminShell from "@/components/realtormfi/admin/AdminShell"
 import SizeRow from "@/components/realtormfi/SizeRow"
-import { adminSearchHouses, fetchSections } from "@/utils/realtormfiApi"
+import { adminSearchHouses, fetchSections, sortSectionsLargestFirst } from "@/utils/realtormfiApi"
 
 const PER_SECTION = 12
 
@@ -17,6 +17,7 @@ function Listings({ onAuthError }) {
   const [sections, setSections] = useState(null)
   const [error, setError] = useState(null)
   const [withoutPhotos, setWithoutPhotos] = useState(null)
+  const [openSizes, setOpenSizes] = useState(() => new Set())
   const filters = useMemo(() => ({ q, sort: "newest" }), [q])
 
   useEffect(() => {
@@ -29,7 +30,11 @@ function Listings({ onAuthError }) {
     setSections(null)
     setError(null)
     fetchSections({ ...filters, per_section: PER_SECTION }, controller.signal)
-      .then((d) => setSections(d.sections))
+      .then((d) => {
+        const sorted = sortSectionsLargestFirst(d.sections)
+        setSections(sorted)
+        setOpenSizes(new Set(filters.q ? sorted.map((s) => s.size_label) : []))
+      })
       .catch((e) => e.name !== "AbortError" && setError(e.message))
     return () => controller.abort()
   }, [filters])
@@ -40,10 +45,18 @@ function Listings({ onAuthError }) {
       .catch(onAuthError)
   }, [onAuthError])
 
+  const toggleSize = useCallback((label) => {
+    setOpenSizes((prev) => {
+      const next = new Set(prev)
+      next.has(label) ? next.delete(label) : next.add(label)
+      return next
+    })
+  }, [])
+
   const total = sections?.reduce((n, s) => n + s.total, 0) ?? 0
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-12 overflow-x-hidden px-4 py-8 sm:px-6">
+    <main className="mx-auto w-full max-w-7xl space-y-4 overflow-x-hidden px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Listings</h1>
@@ -78,7 +91,15 @@ function Listings({ onAuthError }) {
       {error && <p className="rounded-2xl bg-red-500/10 p-6 text-center text-red-200 ring-1 ring-red-500/30">{error}</p>}
       {sections?.length === 0 && <p className="rounded-2xl bg-white/5 p-10 text-center text-slate-400">No houses found.</p>}
       {sections?.map((section) => (
-        <SizeRow key={`${section.size_label}-${q}`} section={section} filters={filters} perPage={PER_SECTION} manageable />
+        <SizeRow
+          key={`${section.size_label}-${q}`}
+          section={section}
+          filters={filters}
+          perPage={PER_SECTION}
+          manageable
+          open={openSizes.has(section.size_label)}
+          onToggle={() => toggleSize(section.size_label)}
+        />
       ))}
     </main>
   )

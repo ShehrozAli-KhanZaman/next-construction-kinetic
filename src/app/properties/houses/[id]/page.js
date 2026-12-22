@@ -6,7 +6,8 @@ import { useParams } from "next/navigation"
 import { ArrowLeft, Bath, BedDouble, CalendarDays, CheckCircle2, MapPin, Phone, Ruler, Tag } from "lucide-react"
 import { FaWhatsapp } from "react-icons/fa"
 import HouseGallery from "@/components/realtormfi/HouseGallery"
-import { fetchHouse, houseCode, houseTitle, whatsappLink } from "@/utils/realtormfiApi"
+import { fetchHouse, houseCode, houseHeading, houseSize, houseTitle, whatsappLink } from "@/utils/realtormfiApi"
+import { SHOW_HOUSE_NUMBER } from "@/utils/realtormfiConfig"
 
 function Stat({ icon: Icon, label, value }) {
   if (!value) return null
@@ -62,6 +63,7 @@ export default function HouseDetailsPage() {
   const images = [...house.images].sort((a, b) => (b.is_primary - a.is_primary) || a.display_order - b.display_order)
   const whatsapp = whatsappLink(house.agent_phone, house)
   const title = houseTitle(house)
+  const size = houseSize(house)
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 pb-24 text-white">
@@ -78,11 +80,11 @@ export default function HouseDetailsPage() {
           <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-amber-400 px-3 py-1 text-xs font-semibold text-slate-900">{house.size_label}</span>
+                <span className="rounded-full bg-amber-400 px-3 py-1 text-xs font-semibold text-slate-900">{size}</span>
                 {house.house_type && <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium">{house.house_type}</span>}
                 <span className="text-xs text-slate-500">{houseCode(house)}</span>
               </div>
-              <h1 className="mt-3 text-3xl font-bold tracking-tight">House {house.house_number}</h1>
+              <h1 className="mt-3 text-3xl font-bold tracking-tight">{houseHeading(house)}</h1>
               <p className="mt-1 flex items-center gap-1.5 text-slate-300">
                 <MapPin size={16} className="text-blue-400" /> {house.area}
               </p>
@@ -93,7 +95,7 @@ export default function HouseDetailsPage() {
             <div className="grid grid-cols-3 gap-3">
               <Stat icon={BedDouble} label="Bedrooms" value={house.beds} />
               <Stat icon={Bath} label="Bathrooms" value={house.baths} />
-              <Stat icon={Ruler} label="Size" value={house.size_label} />
+              <Stat icon={Ruler} label="Size" value={size} />
             </div>
 
             <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
@@ -144,8 +146,9 @@ export default function HouseDetailsPage() {
               {[
                 ["Area", house.phase],
                 ["Block", house.block],
-                ["House number", house.house_number],
-                ["Size", house.size_label],
+                // House number hidden for now: visitors contact the agent for it (see realtormfiConfig).
+                ["House number", SHOW_HOUSE_NUMBER && house.house_number],
+                ["Size", size === house.size_label ? size : `${size} (${house.size_label})`],
                 ["Covered area", house.covered_area_sqft && `${house.covered_area_sqft} sqft`],
                 ["Condition", house.house_type],
                 ["Stories", house.stories],

@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Home, Search, SlidersHorizontal, X } from "lucide-react"
-import SizeRow from "@/components/realtormfi/SizeRow"
-import { fetchFilters, fetchSections } from "@/utils/realtormfiApi"
+import SizeRow, { sizeAnchor } from "@/components/realtormfi/SizeRow"
+import { fetchFilters, fetchSections, sizeName, sortSectionsLargestFirst } from "@/utils/realtormfiApi"
 
 const PER_SECTION = 12
 const SORTS = [
@@ -48,6 +48,8 @@ export default function HousesPage() {
   const [filterOptions, setFilterOptions] = useState({ sizes: [], areas: [] })
   const [error, setError] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  // Size groups start collapsed; a text search opens every group that has matches.
+  const [openSizes, setOpenSizes] = useState(() => new Set())
 
   const filters = useMemo(() => ({ area, q, sort }), [area, q, sort])
 
@@ -66,10 +68,27 @@ export default function HousesPage() {
     setSections(null)
     setError(null)
     fetchSections({ ...filters, per_section: PER_SECTION }, controller.signal)
-      .then((data) => setSections(data.sections))
+      .then((data) => {
+        const sorted = sortSectionsLargestFirst(data.sections)
+        setSections(sorted)
+        setOpenSizes(new Set(filters.q ? sorted.map((s) => s.size_label) : []))
+      })
       .catch((e) => e.name !== "AbortError" && setError(e.message))
     return () => controller.abort()
   }, [filters, reloadKey])
+
+  const toggleSize = useCallback((label) => {
+    setOpenSizes((prev) => {
+      const next = new Set(prev)
+      next.has(label) ? next.delete(label) : next.add(label)
+      return next
+    })
+  }, [])
+
+  const jumpToSize = (section) => {
+    setOpenSizes((prev) => new Set(prev).add(section.size_label))
+    requestAnimationFrame(() => document.getElementById(sizeAnchor(section))?.scrollIntoView({ behavior: "smooth", block: "start" }))
+  }
 
   const setParams = (updates) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -108,7 +127,7 @@ export default function HousesPage() {
               <input
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Search area, house number, price or ID"
+                placeholder="Search area, price or ID"
                 className="h-11 w-full rounded-xl bg-slate-900/70 pl-10 pr-9 text-sm text-white placeholder:text-slate-500 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {searchText && (
@@ -149,19 +168,20 @@ export default function HousesPage() {
           {sections && sections.length > 1 && (
             <nav className="mt-5 flex flex-wrap gap-2" aria-label="Jump to size">
               {sections.map((s) => (
-                <a
+                <button
+                  type="button"
                   key={s.size_label}
-                  href={`#size-${s.size_label.replace(/\s+/g, "-").toLowerCase()}`}
+                  onClick={() => jumpToSize(s)}
                   className="rounded-full bg-white/5 px-4 py-1.5 text-sm text-slate-200 ring-1 ring-white/10 transition hover:bg-amber-400 hover:text-slate-900">
-                  {s.size_label} <span className="opacity-60">· {s.total}</span>
-                </a>
+                  {sizeName(s.size_label, s.size_marla)} <span className="opacity-60">· {s.total}</span>
+                </button>
               ))}
             </nav>
           )}
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 pt-12 sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-4 px-4 pt-12 sm:px-6">
         {error ? (
           <div className="rounded-2xl bg-red-500/10 p-8 text-center ring-1 ring-red-500/30">
             <p className="text-red-200">{error}</p>
@@ -186,12 +206,19 @@ export default function HousesPage() {
           </div>
         ) : (
           <>
-            <p className="-mb-6 text-sm text-slate-400">
+            <p className="pb-1 text-sm text-slate-400">
               {total} {total === 1 ? "house" : "houses"}
               {hasFilters ? " match your search" : " available"}
             </p>
             {sections.map((section) => (
-              <SizeRow key={`${section.size_label}-${area}-${q}-${sort}`} section={section} filters={filters} perPage={PER_SECTION} />
+              <SizeRow
+                key={`${section.size_label}-${area}-${q}-${sort}`}
+                section={section}
+                filters={filters}
+                perPage={PER_SECTION}
+                open={openSizes.has(section.size_label)}
+                onToggle={() => toggleSize(section.size_label)}
+              />
             ))}
           </>
         )}

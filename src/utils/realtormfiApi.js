@@ -3,6 +3,8 @@
 // the Flask backend on the server. The backend address, the admin token (an HttpOnly cookie)
 // and raw backend errors never reach the browser.
 
+import { SHOW_HOUSE_NUMBER } from "./realtormfiConfig"
+
 export const PLACEHOLDER_IMAGE = "/images/realtormfi/house-placeholder.svg"
 export const MAX_IMAGES = 25
 export const MAX_UPLOAD_MB = 15
@@ -138,8 +140,31 @@ export const replaceImage = (houseId, imageId, file, onProgress) =>
 
 // ---------- formatting ----------
 
+/**
+ * Size as people say it in DHA: whole multiples of 20 Marla become Kanal
+ * (20 Marla -> "1 Kanal", 40 -> "2 Kanal"); everything else stays as listed ("10 Marla").
+ */
+export function sizeName(sizeLabel, sizeMarla) {
+  const marla = Number(sizeMarla)
+  if (marla >= 20 && Number.isInteger(marla / 20)) return `${marla / 20} Kanal`
+  return sizeLabel || (marla ? `${marla} Marla` : "")
+}
+
+export const houseSize = (house) => sizeName(house.size_label, house.size_marla)
+
+/** Largest size first: 2 Kanal, 1 Kanal, 10 Marla, 8 Marla, 5 Marla. Unknown sizes last. */
+export function sortSectionsLargestFirst(sections) {
+  return [...sections].sort((a, b) => (Number(b.size_marla) || -1) - (Number(a.size_marla) || -1))
+}
+
+/** Card / page heading. Uses the house number only while SHOW_HOUSE_NUMBER is on. */
+export function houseHeading(house) {
+  if (SHOW_HOUSE_NUMBER && house.house_number) return `House ${house.house_number}`
+  return [houseSize(house), "House"].filter(Boolean).join(" ")
+}
+
 export function houseTitle(house) {
-  return [house.house_number ? `House ${house.house_number}` : null, house.area].filter(Boolean).join(", ")
+  return [houseHeading(house), house.area].filter(Boolean).join(", ")
 }
 
 export function houseCode(house) {
@@ -149,7 +174,7 @@ export function houseCode(house) {
 export function whatsappLink(phone, house) {
   const digits = String(phone || "").replace(/[^\d]/g, "")
   if (!digits) return null
-  const text = `Hi, I saw ${houseTitle(house)} (${houseCode(house)}, ${house.price_label}) on RealtorMFI.com and would like to know more.`
+  const text = `Hi, I saw a ${houseTitle(house)} (${houseCode(house)}, ${house.price_label}) on RealtorMFI.com and would like to know more.`
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
 }
 

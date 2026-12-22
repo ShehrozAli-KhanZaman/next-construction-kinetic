@@ -1,9 +1,26 @@
 // Public, read-only house data: /api/realtormfi/{sections|houses|house|filters|media}
 import { NextResponse } from "next/server"
 import { FLASK_URL, callFlask, json } from "../_lib/flask"
+import { SHOW_HOUSE_NUMBER } from "@/utils/realtormfiConfig"
 
 const PUBLIC_OPS = new Set(["sections", "houses", "house", "filters"])
 const ALLOWED_PARAMS = new Set(["per_section", "size", "area", "q", "price_min", "price_max", "sort", "page", "per_page", "house_id"])
+
+// While house numbers are hidden (realtormfiConfig), remove them from the data itself too, so
+// they are not readable in the browser's network tab either.
+function hideHouseNumbers(data) {
+  if (SHOW_HOUSE_NUMBER || !data || typeof data !== "object") return data
+  const strip = (house) => {
+    if (!house || typeof house !== "object") return house
+    const { house_number, ...rest } = house // eslint-disable-line no-unused-vars
+    return rest
+  }
+  const out = { ...data }
+  if (Array.isArray(out.houses)) out.houses = out.houses.map(strip)
+  if (out.house) out.house = strip(out.house)
+  if (Array.isArray(out.sections)) out.sections = out.sections.map((s) => ({ ...s, houses: (s.houses || []).map(strip) }))
+  return out
+}
 
 export async function GET(request, { params }) {
   const { op } = await params
@@ -29,6 +46,6 @@ export async function GET(request, { params }) {
   const search = new URLSearchParams()
   incoming.forEach((value, key) => ALLOWED_PARAMS.has(key) && search.set(key, value.slice(0, 200)))
   const text = search.toString()
-  const { response } = await callFlask(op, { search: text ? `?${text}` : "", cacheSeconds: 60 })
+  const { response } = await callFlask(op, { search: text ? `?${text}` : "", cacheSeconds: 60, transform: hideHouseNumbers })
   return response
 }

@@ -20,7 +20,7 @@ function json(body, status, headers = {}) {
  * 5xx replies and network failures become a short friendly message; the details are logged
  * on the server only.
  */
-export async function callFlask(op, { method = "GET", search = "", headers = {}, body, timeoutMs = 30000, cacheSeconds } = {}) {
+export async function callFlask(op, { method = "GET", search = "", headers = {}, body, timeoutMs = 30000, cacheSeconds, transform } = {}) {
   let upstream
   try {
     upstream = await fetch(`${FLASK_URL}/realtormfi/${op}${search}`, {
@@ -41,7 +41,7 @@ export async function callFlask(op, { method = "GET", search = "", headers = {},
     return { response: json({ message: FRIENDLY_ERROR }, 502), status: upstream.status }
   }
   const out = { message: payload.message || (upstream.ok ? "Success" : FRIENDLY_ERROR) }
-  if (payload.data !== undefined) out.data = payload.data
+  if (payload.data !== undefined) out.data = upstream.ok && transform ? transform(payload.data) : payload.data
   const cache =
     upstream.ok && cacheSeconds
       ? { "Cache-Control": `public, max-age=${cacheSeconds}, s-maxage=${cacheSeconds}, stale-while-revalidate=300` }
