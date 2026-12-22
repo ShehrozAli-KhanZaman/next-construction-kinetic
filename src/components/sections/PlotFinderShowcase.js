@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { motion, useReducedMotion } from "framer-motion"
 import { ArrowRight, Compass, Layers, MapPin, Navigation, Search } from "lucide-react"
+import { DARK_PANEL, Eyebrow, HOME_CONTAINER, HOME_HEADING, HOME_SECTION, PANEL_PADDING, PanelGlows } from "@/components/home/homeLayout"
 
 // Home page "Plot finder" section: explains the tool and shows an illustrated map preview.
 // The preview is a drawing, not live data; the button opens the real finder at /plot-finder.
@@ -165,19 +166,16 @@ export default function PlotFinderShowcase() {
       : {}
 
   return (
-    <section id="plot-finder" className="relative px-4 sm:px-6">
-      <div className="relative mx-auto w-full max-w-[76rem] overflow-hidden rounded-[32px] bg-gradient-to-br from-[#0d1a2c] via-[#0b1524] to-[#0a1a16] ring-1 ring-white/10">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#33a137]/15 blur-[100px]" />
-        <div className="pointer-events-none absolute -bottom-24 right-10 h-72 w-72 rounded-full bg-[#f7b928]/10 blur-[110px]" />
+    <section id="plot-finder" className={HOME_SECTION}>
+      <div className={`${HOME_CONTAINER} ${DARK_PANEL}`}>
+        <PanelGlows />
 
-        <div className="relative grid items-center gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:p-14">
+        <div className={`relative grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14 ${PANEL_PADDING}`}>
           <div>
-            <motion.p
-              {...rise()}
-              className="inline-flex items-center gap-2 rounded-full bg-[#f7b928]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#f7b928] ring-1 ring-[#f7b928]/25">
-              <MapPin size={13} /> Plot finder
-            </motion.p>
-            <motion.h2 {...rise(0.05)} className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-[2.6rem]">
+            <motion.div {...rise()}>
+              <Eyebrow icon={MapPin}>Plot finder</Eyebrow>
+            </motion.div>
+            <motion.h2 {...rise(0.05)} className={`mt-5 text-white ${HOME_HEADING}`}>
               Find any DHA plot on the map <span className="text-[#f7b928]">in seconds.</span>
             </motion.h2>
             <motion.p {...rise(0.1)} className="mt-4 max-w-lg text-sm leading-relaxed text-white/65 sm:text-base">

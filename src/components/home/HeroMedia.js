@@ -137,7 +137,7 @@ export default function HeroMedia() {
   }, [orientation])
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#0b1118]" aria-hidden="true">
+    <div className="absolute inset-0 overflow-hidden bg-[#0b1118] [mask-image:linear-gradient(to_bottom,black_80%,transparent)]" aria-hidden="true">
       <picture>
         <source media={MOBILE_QUERY} srcSet={portraitSrcSet} sizes="100vw" />
         {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from posterProps */}

@@ -6,6 +6,7 @@ import { motion } from "framer-motion"
 import { ArrowRight, CalendarClock, ChevronLeft, ChevronRight, Home, MapPin, Ruler } from "lucide-react"
 import PropertyCard from "@/components/realtormfi/PropertyCard"
 import { fetchFilters, fetchHouses, sizeName } from "@/utils/realtormfiApi"
+import { Eyebrow, HOME_CONTAINER, HOME_HEADING, HOME_SECTION, LIGHT_PANEL, PANEL_PADDING, PanelGlows } from "@/components/home/homeLayout"
 
 // Home page strip of RealtorMFI houses for sale: size tabs (largest first) and a sideways row
 // of the newest listings, with houses that already have photos shown first. Data is only
@@ -126,24 +127,20 @@ export default function FeaturedHouses() {
     "hidden h-11 w-11 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:cursor-default disabled:opacity-40 md:flex"
 
   return (
-    <section id="houses" ref={sectionRef} className="relative px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="houses-title">
+    <section id="houses" ref={sectionRef} className={HOME_SECTION} aria-labelledby="houses-title">
       <motion.div
         variants={reveal}
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "-80px" }}
-        className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-[32px] bg-gradient-to-br from-[#fff8ea] via-white to-[#eef5ff] px-5 py-10 text-slate-900 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)] ring-1 ring-white/20 sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-300/30 blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-emerald-300/20 blur-3xl" aria-hidden="true" />
+        className={`${HOME_CONTAINER} ${LIGHT_PANEL} ${PANEL_PADDING}`}>
+        <PanelGlows tone="light" />
 
         <div className="relative">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                Houses for sale
-              </p>
-              <h2 id="houses-title" className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-[42px]">
+              <Eyebrow icon={Home} tone="light">Houses for sale</Eyebrow>
+              <h2 id="houses-title" className={`mt-5 ${HOME_HEADING}`}>
                 Latest houses in <span className="text-[#33a137]">DHA Lahore</span>
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -193,7 +190,7 @@ export default function FeaturedHouses() {
           <div
             ref={scroller}
             onScroll={updateEdges}
-            className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-5 pb-8 pt-2 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 [&::-webkit-scrollbar]:hidden"
+            className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-5 pb-8 pt-2 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 lg:-mx-14 lg:scroll-px-14 lg:px-14 [&::-webkit-scrollbar]:hidden"
             aria-label="Houses for sale, scroll sideways for more">
             {error ? (
               <div className="w-full rounded-2xl bg-white p-8 text-center text-sm text-slate-600 ring-1 ring-slate-200">

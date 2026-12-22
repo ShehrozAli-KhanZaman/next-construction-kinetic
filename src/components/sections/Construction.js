@@ -22,6 +22,7 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa"
 import { useActiveSection } from "@/context/ActiveSectionContext"
 import { layoutsImagesPdfs, steps, textSections } from "@/lib/utils"
 import ProcessRail from "@/components/construction/ProcessRail"
+import { DARK_PANEL, Eyebrow, HOME_CONTAINER, HOME_HEADING, HOME_SECTION, PANEL_PADDING, PanelGlows } from "@/components/home/homeLayout"
 
 const VIEWS = [
   {
@@ -247,8 +248,10 @@ export default function Construction() {
   }
 
   return (
-    <section id="construction" className="relative px-4 py-20 text-white sm:px-6 sm:py-28">
-      <div className="relative z-10 mx-auto w-full max-w-[1180px]">
+    <section id="construction" className={`${HOME_SECTION} text-white`}>
+      <div className={`${HOME_CONTAINER} ${DARK_PANEL}`}>
+        <PanelGlows />
+        <div className={`relative ${PANEL_PADDING}`}>
         <motion.header
           className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16"
           initial={{ opacity: 0, y: 28 }}
@@ -257,11 +260,8 @@ export default function Construction() {
           transition={{ duration: 0.85, ease }}
         >
           <div>
-            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">
-              <span aria-hidden="true" className="h-px w-8 bg-[#f7b928]/70" />
-              Construction
-            </p>
-            <h2 className="mt-5 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.5rem]">
+            <Eyebrow icon={Building2}>Construction</Eyebrow>
+            <h2 className={`mt-5 ${HOME_HEADING}`}>
               Four steps, from the drawing{" "}
               <span className="text-white/40">to the price.</span>
             </h2>
@@ -290,7 +290,7 @@ export default function Construction() {
         </motion.header>
 
         <motion.div
-          className="mt-14 sm:mt-20"
+          className="mt-10 sm:mt-14"
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
@@ -301,7 +301,7 @@ export default function Construction() {
               id={STAGE_ID}
               role="region"
               aria-labelledby={`construction-step-${view}`}
-              className="overflow-hidden rounded-[24px] border border-white/10 bg-[#0a1119]/95 shadow-[0_30px_90px_rgba(0,0,0,0.35)] sm:rounded-[28px]"
+              className="overflow-hidden rounded-[20px] border border-white/10 bg-[#07101a]/80 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.7)] sm:rounded-[24px]"
             >
               <motion.div
                 key={view}
@@ -385,6 +385,7 @@ export default function Construction() {
             </div>
           </ProcessRail>
         </motion.div>
+        </div>
       </div>
     </section>
   )
