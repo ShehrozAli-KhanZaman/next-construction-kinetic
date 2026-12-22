@@ -25,13 +25,10 @@ export default function Home() {
   }, [setConstructionView])
 
   return (
-    <div className="relative min-h-screen bg-[#070b12] text-white">
+    // One calm, static background: deep navy, slightly lighter through the middle of the page.
+    // No fixed, blurred or animated layers, so scrolling stays smooth on phones.
+    <div className="relative min-h-screen bg-[#070c15] bg-[linear-gradient(180deg,#070c15_0%,#0a1220_35%,#0a1220_70%,#070c15_100%)] text-white">
       <ToastContainer />
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -left-32 -top-24 h-[460px] w-[460px] rounded-full bg-[#33a137]/20 blur-[130px]" />
-        <div className="absolute bottom-[-80px] right-[-40px] h-[420px] w-[420px] rounded-full bg-[#f7b928]/10 blur-[140px]" />
-        <div className="home-grid absolute inset-0" />
-      </div>
       <div className="relative z-10">
         <PropertySearch />
         <PlotFinderShowcase />

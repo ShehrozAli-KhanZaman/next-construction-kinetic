@@ -39,19 +39,14 @@ export function Eyebrow({ icon: Icon, children, tone = "dark", className = "" })
   )
 }
 
-/** Soft colour glows in a panel's corners (decorative). */
+/** Soft colour glows in a panel's corners (decorative). Plain gradients, no blur filter: they look
+ *  the same but cost nothing to repaint while scrolling. */
 export function PanelGlows({ tone = "dark" }) {
-  return tone === "light" ? (
-    <>
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-300/30 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-emerald-300/20 blur-3xl" aria-hidden="true" />
-    </>
-  ) : (
-    <>
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#33a137]/15 blur-[100px]" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-24 right-10 h-72 w-72 rounded-full bg-[#f7b928]/10 blur-[110px]" aria-hidden="true" />
-    </>
-  )
+  const image =
+    tone === "light"
+      ? "radial-gradient(420px circle at 100% 0%, rgba(252,211,77,0.30), transparent 70%), radial-gradient(420px circle at 0% 100%, rgba(110,231,183,0.18), transparent 70%)"
+      : "radial-gradient(460px circle at 0% 0%, rgba(51,161,55,0.16), transparent 70%), radial-gradient(460px circle at 85% 100%, rgba(247,185,40,0.10), transparent 70%)"
+  return <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: image }} aria-hidden="true" />
 }
 
 /** Primary call-to-action pill, same shape in every section. */

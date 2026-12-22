@@ -87,7 +87,7 @@ export default function PropertyCard({ house, manageHref, className = "" }) {
 
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
           <div className="min-w-0">
-            <p className="truncate text-xs text-slate-400">{houseCode(house)}</p>
+            <p className="truncate text-xs text-slate-500">{houseCode(house)}</p>
             {house.agent_name && <p className="truncate text-xs font-semibold capitalize text-slate-700">{house.agent_name.toLowerCase()}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-2">

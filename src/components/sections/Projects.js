@@ -1,8 +1,10 @@
 "use client"
 
+import { useState } from "react"
+import Image from "next/image"
 import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
-import { ArrowRight, Building2, CheckCircle2, MapPin } from "lucide-react"
+import { ArrowRight, Building2, CheckCircle2, MapPin, Play } from "lucide-react"
 import { CTA_BASE, DARK_PANEL, Eyebrow, HOME_CONTAINER, HOME_HEADING, HOME_SECTION, PANEL_PADDING, PanelGlows } from "@/components/home/homeLayout"
 
 const featuredProject = {
@@ -19,6 +21,49 @@ const featuredProject = {
     "High-demand rental market",
   ],
   slug: "the-springs",
+  videoId: "WdJnuc3SQKI",
+  cover: "/images/Springs/Header-1.jpg",
+}
+
+// Shows the project render with our own play button; YouTube's player (around 1 MB of its
+// scripts) is only loaded once someone presses play.
+function ProjectVideo() {
+  const [playing, setPlaying] = useState(false)
+  const { videoId, title, cover } = featuredProject
+  if (playing) {
+    return (
+      <iframe
+        src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&playsinline=1`}
+        title={title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+        className="absolute inset-0 h-full w-full"
+      />
+    )
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => setPlaying(true)}
+      aria-label={`Play video: ${title}`}
+      className="group absolute inset-0 h-full w-full focus-visible:outline-none">
+      <Image
+        src={cover}
+        alt=""
+        fill
+        sizes="(min-width: 1024px) 640px, 100vw"
+        className="object-cover transition duration-700 group-hover:scale-[1.03]"
+      />
+      <span className="absolute inset-0 bg-gradient-to-t from-[#071018]/80 via-[#071018]/10 to-transparent" />
+      <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#071018] shadow-2xl ring-8 ring-white/20 transition duration-300 group-hover:scale-110 group-hover:bg-[#f7b928] group-focus-visible:ring-[#f7b928]/70 sm:h-20 sm:w-20">
+        <Play size={26} className="ml-1 fill-current" />
+      </span>
+      <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-left">
+        <span className="text-sm font-semibold text-white sm:text-base">Watch the project video</span>
+        <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">Video</span>
+      </span>
+    </button>
+  )
 }
 
 const reveal = {
@@ -45,14 +90,7 @@ export default function Projects() {
         <div className={`relative grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 ${PANEL_PADDING}`}>
           <div className="relative overflow-hidden rounded-2xl bg-black shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)] ring-1 ring-white/10 sm:rounded-[20px]">
             <div className="relative aspect-video">
-              <iframe
-                src="https://www.youtube.com/embed/WdJnuc3SQKI?mute=1&loop=1&playlist=WdJnuc3SQKI"
-                title="The Springs Apartment Homes"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                className="absolute inset-0 h-full w-full"
-              />
+              <ProjectVideo />
             </div>
           </div>
 
@@ -81,7 +119,7 @@ export default function Projects() {
                 View project
                 <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
               </button>
-              <p className="text-xs text-white/40">{featuredProject.developer}</p>
+              <p className="text-xs text-white/60">{featuredProject.developer}</p>
             </div>
           </div>
         </div>

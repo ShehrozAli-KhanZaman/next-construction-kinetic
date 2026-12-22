@@ -25,13 +25,18 @@ function CardSkeleton() {
   return (
     <div className="w-[82vw] max-w-[320px] shrink-0 animate-pulse overflow-hidden rounded-2xl bg-slate-200/70 sm:w-[300px]">
       <div className="aspect-[4/3] bg-slate-300/60" />
-      <div className="space-y-3 p-4">
+      {/* Same height as a real card's body (≈229px), so nothing jumps when houses arrive. */}
+      <div className="h-[229px] space-y-3 p-4">
         <div className="h-4 w-2/3 rounded bg-slate-300/70" />
         <div className="h-3 w-1/2 rounded bg-slate-300/50" />
         <div className="h-3 w-3/4 rounded bg-slate-300/50" />
       </div>
     </div>
   )
+}
+
+function PillSkeleton({ width }) {
+  return <span className="h-7 animate-pulse rounded-full bg-slate-200/80" style={{ width }} aria-hidden="true" />
 }
 
 function Fact({ icon: Icon, children }) {
@@ -131,7 +136,7 @@ export default function FeaturedHouses() {
       {/* Warm halo so the one light panel blends into the dark page. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[75%] max-w-[72rem] -translate-y-1/2 rounded-full bg-[#f7b928]/[0.08] blur-[120px]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,rgba(247,185,40,0.09),transparent_75%)]"
       />
       <motion.div
         variants={reveal}
@@ -151,13 +156,17 @@ export default function FeaturedHouses() {
               <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
                 Hand-picked listings from trusted agents, refreshed every morning. Pick a size to see what&apos;s available.
               </p>
-              {total ? (
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Fact icon={Home}>{total.toLocaleString()} houses</Fact>
-                  {areaCount ? <Fact icon={MapPin}>{areaCount} phases &amp; blocks</Fact> : null}
-                  <Fact icon={CalendarClock}>Updated daily</Fact>
-                </div>
-              ) : null}
+              <div className="mt-5 flex min-h-7 flex-wrap gap-2">
+                {total ? (
+                  <>
+                    <Fact icon={Home}>{total.toLocaleString()} houses</Fact>
+                    {areaCount ? <Fact icon={MapPin}>{areaCount} phases &amp; blocks</Fact> : null}
+                    <Fact icon={CalendarClock}>Updated daily</Fact>
+                  </>
+                ) : total === null && !error ? (
+                  [110, 150, 120].map((w) => <PillSkeleton key={w} width={w} />)
+                ) : null}
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => scrollByPage(-1)} disabled={edges.start} aria-label="Previous houses" className={arrowClass}>
@@ -169,6 +178,13 @@ export default function FeaturedHouses() {
             </div>
           </div>
 
+          {total === null && !error && (
+            <div className="mt-8 flex gap-2" aria-hidden="true">
+              {[92, 84, 84, 92, 84].map((w, i) => (
+                <span key={i} className="h-10 animate-pulse rounded-full bg-slate-200/80" style={{ width: w }} />
+              ))}
+            </div>
+          )}
           {tabs.length > 1 && (
             <div
               className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"

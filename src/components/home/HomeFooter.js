@@ -33,7 +33,7 @@ export default function HomeFooter() {
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
           <div className="sm:col-span-2 lg:col-span-1">
             <Image src="/images/Logo/RealtorMfiNew.png" alt="Realtor MFI" width={205} height={52} className="h-11 w-auto" />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
               Houses, plots and construction in DHA Lahore, from one team you can call directly.
             </p>
             <a
@@ -51,7 +51,7 @@ export default function HomeFooter() {
             <ul className="mt-4 space-y-2.5">
               {EXPLORE.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-sm text-white/65 transition hover:text-white">
+                  <Link href={item.href} className="text-sm text-white/75 transition hover:text-white">
                     {item.label}
                   </Link>
                 </li>
@@ -67,7 +67,7 @@ export default function HomeFooter() {
                   <a
                     href={href}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group inline-flex items-center gap-3 text-sm text-white/65 transition hover:text-white">
+                    className="group inline-flex items-center gap-3 text-sm text-white/75 transition hover:text-white">
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] text-white/70 ring-1 ring-white/10 transition group-hover:bg-[#33a137] group-hover:text-white group-hover:ring-[#33a137]">
                       <Icon size={14} />
                     </span>
@@ -79,7 +79,7 @@ export default function HomeFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-white/[0.08] pt-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-white/[0.08] pt-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Realtor MFI. All rights reserved.</p>
           <p>DHA Lahore · Pakistan</p>
         </div>

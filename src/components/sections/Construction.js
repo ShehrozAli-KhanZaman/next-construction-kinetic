@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
-import emailjs from "emailjs-com"
 import Image from "next/image"
 import {
   ArrowRight,
@@ -11,14 +10,17 @@ import {
   Building2,
   Calculator,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Compass,
   Download,
+  FileText,
   LayoutGrid,
+  Maximize2,
   Paintbrush,
   RotateCcw,
 } from "lucide-react"
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa"
 import { useActiveSection } from "@/context/ActiveSectionContext"
 import { layoutsImagesPdfs, steps, textSections } from "@/lib/utils"
 import ProcessRail from "@/components/construction/ProcessRail"
@@ -160,7 +162,6 @@ export default function Construction() {
   const [showBrief, setShowBrief] = useState(false)
   const [authority, setAuthority] = useState("DHA")
   const [size, setSize] = useState("5 Marla")
-  const [selectedFile, setSelectedFile] = useState("")
   const [quote, setQuote] = useState({
     houseSize: "",
     location: "dha",
@@ -188,34 +189,14 @@ export default function Construction() {
     return authority === "DHA" ? layout.imagesDHAPdf : layout.imagesLDAPdf
   }, [authority, size])
 
-  const drawings = layoutFiles.filter((file) => /\.(jpg|jpeg|png|webp)$/i.test(file))
-  const pdfs = layoutFiles.filter((file) => /\.pdf$/i.test(file))
-
-  const pickFile = (file) => setSelectedFile(file)
-
-  const openFile = () => {
-    if (!selectedFile) return
-    if (/\.pdf$/i.test(selectedFile)) {
-      router.push(`/pdf-viewer?pdf=${encodeURIComponent(selectedFile)}`)
-      return
-    }
-    window.open(selectedFile, "_blank", "noopener,noreferrer")
-  }
-
-  const downloadFile = () => {
-    if (!selectedFile) return
-    const link = document.createElement("a")
-    link.href = selectedFile
-    link.download = selectedFile.split("/").pop()
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+  const openPdf = (file) => router.push(`/pdf-viewer?pdf=${encodeURIComponent(file)}`)
 
   const submitQuote = async (event) => {
     event.preventDefault()
     setQuoteStatus("sending")
     try {
+      // Loaded only when someone sends a quote, so it isn't in every visitor's download.
+      const { default: emailjs } = await import("emailjs-com")
       await emailjs.send(
         "service_nar3pyc",
         "template_9gbai9h",
@@ -263,24 +244,24 @@ export default function Construction() {
             <Eyebrow icon={Building2}>Construction</Eyebrow>
             <h2 className={`mt-5 ${HOME_HEADING}`}>
               Four steps, from the drawing{" "}
-              <span className="text-white/40">to the price.</span>
+              <span className="text-[#f7b928]">to the price.</span>
             </h2>
           </div>
           <div className="lg:pb-2">
-            <p className="max-w-md text-[15px] leading-relaxed text-white/60 sm:text-base">
+            <p className="max-w-md text-[15px] leading-relaxed text-white/75 sm:text-base">
               The same studio plans the house, builds the grey structure, finishes it, and sends the
               quotation. Follow the steps in order, or open the one you need.
             </p>
-            <dl className="mt-7 grid grid-cols-3 border-y border-white/10">
+            <dl className="mt-7 grid grid-cols-3 divide-x divide-white/10 rounded-2xl bg-white/[0.04] ring-1 ring-white/10">
               {FACTS.map((fact, index) => (
                 <div
                   key={fact.label}
-                  className={`py-4 ${index > 0 ? "border-l border-white/10 pl-4 sm:pl-5" : "pr-4"}`}
+                  className="px-3 py-4 sm:px-5"
                 >
-                  <dt className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/40 sm:text-[11px]">
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60 sm:text-[11px]">
                     {fact.label}
                   </dt>
-                  <dd className="mt-1.5 text-sm font-semibold tracking-tight text-white sm:text-lg">
+                  <dd className="mt-1.5 text-[13px] font-semibold sm:whitespace-nowrap tracking-tight text-white sm:text-base">
                     {fact.value}
                   </dd>
                 </div>
@@ -333,21 +314,12 @@ export default function Construction() {
                 {view === "layouts" && (
                   <LayoutsPanel
                     authority={authority}
-                    setAuthority={(next) => {
-                      setAuthority(next)
-                      setSelectedFile("")
-                    }}
+                    setAuthority={setAuthority}
                     size={size}
-                    setSize={(next) => {
-                      setSize(next)
-                      setSelectedFile("")
-                    }}
-                    drawings={drawings}
-                    pdfs={pdfs}
-                    selectedFile={selectedFile}
-                    pickFile={pickFile}
-                    openFile={openFile}
-                    downloadFile={downloadFile}
+                    setSize={setSize}
+                    files={layoutFiles}
+                    onOpenPdf={openPdf}
+                    onQuote={() => goToStep("quote")}
                   />
                 )}
                 {view === "quote" && (
@@ -361,17 +333,17 @@ export default function Construction() {
                 )}
               </motion.div>
 
-              <div className="flex items-center justify-between gap-4 border-t border-white/10 bg-white/[0.015] px-4 py-3.5 sm:px-8 lg:px-10">
-                <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/35">
+              <div className="flex items-center justify-between gap-4 border-t border-white/10 bg-white/[0.03] px-4 py-3.5 sm:px-8 lg:px-10">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">
                   Step {String(activeIndex + 1).padStart(2, "0")}
-                  <span className="text-white/20"> / {String(VIEWS.length).padStart(2, "0")}</span>
+                  <span className="text-white/40"> / {String(VIEWS.length).padStart(2, "0")}</span>
                 </p>
                 <button
                   type="button"
                   onClick={() => goToStep(nextView.id)}
-                  className="group inline-flex items-center gap-2 rounded-full py-1.5 pl-3 pr-1.5 text-sm font-medium text-white/75 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]/70"
+                  className="group inline-flex items-center gap-2 rounded-full py-1.5 pl-3 pr-1.5 text-sm font-semibold text-white/85 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]/70"
                 >
-                  <span className={`text-white/40 ${isLastStep ? "" : "hidden sm:inline"}`}>{isLastStep ? "Back to" : "Next"}</span>
+                  <span className={`text-white/60 ${isLastStep ? "" : "hidden sm:inline"}`}>{isLastStep ? "Back to" : "Next"}</span>
                   <span>{nextView.label}</span>
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.07] text-[#f7b928] transition group-hover:bg-[#f7b928] group-hover:text-[#071018]">
                     {isLastStep ? (
@@ -404,7 +376,7 @@ function PlanPanel({ imageIndex, setImageIndex }) {
         <h3 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] sm:text-4xl">
           Plan. Design. Build.
         </h3>
-        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/70 sm:text-base">
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-base">
           From the first drawing to handover, Realtor MFI plans the house, designs it, and builds it.
           Modern layouts, specified materials, and a team that stays on the site until the work is finished.
         </p>
@@ -412,7 +384,7 @@ function PlanPanel({ imageIndex, setImageIndex }) {
           {PLAN_POINTS.map((point) => (
             <li
               key={point}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[13px] text-white/75"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[13px] text-white/85"
             >
               <Check className="h-3.5 w-3.5 text-[#33a137]" aria-hidden="true" />
               {point}
@@ -429,7 +401,7 @@ function PlanPanel({ imageIndex, setImageIndex }) {
           />
           <div>
             <p className="text-sm font-semibold">Muhammad Farhan Ilyas</p>
-            <p className="text-xs text-white/55">
+            <p className="text-xs text-white/65">
               MBA LUMS <span className="text-[#f7b928]">· CEO, Realtor MFI</span>
             </p>
           </div>
@@ -452,7 +424,7 @@ function PlanPanel({ imageIndex, setImageIndex }) {
             aria-label="Previous design"
             className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 backdrop-blur-sm"
           >
-            <FaChevronLeft size={12} />
+            <ChevronLeft size={16} />
           </button>
           <button
             type="button"
@@ -460,7 +432,7 @@ function PlanPanel({ imageIndex, setImageIndex }) {
             aria-label="Next design"
             className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 backdrop-blur-sm"
           >
-            <FaChevronRight size={12} />
+            <ChevronRight size={16} />
           </button>
         </div>
         <div className="mt-3 flex justify-center gap-1.5 lg:hidden">
@@ -471,7 +443,7 @@ function PlanPanel({ imageIndex, setImageIndex }) {
               aria-label={`Design ${index + 1}`}
               onClick={() => setImageIndex(index)}
               className={`h-1.5 rounded-full transition-all ${
-                index === imageIndex ? "w-5 bg-[#f7b928]" : "w-1.5 bg-white/30"
+                index === imageIndex ? "w-5 bg-[#f7b928]" : "w-1.5 bg-white/45"
               }`}
             />
           ))}
@@ -493,7 +465,7 @@ function PlanPanel({ imageIndex, setImageIndex }) {
                 sizes={index === 0 ? "420px" : "300px"}
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
               />
-              <span className="absolute bottom-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white/80 backdrop-blur-sm">
+              <span className="absolute bottom-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white/90 backdrop-blur-sm">
                 Elevation {String(index + 1).padStart(2, "0")}
               </span>
             </div>
@@ -528,7 +500,7 @@ function ProcessPanel({
               className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition md:w-full ${
                 active
                   ? "border-[#f7b928]/60 bg-[#f7b928]/[0.12] text-[#f7b928]"
-                  : "border-white/10 bg-white/[0.03] text-white/70 hover:border-white/20 hover:text-white"
+                  : "border-white/10 bg-white/[0.04] text-white/80 hover:border-white/20 hover:text-white"
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -543,7 +515,7 @@ function ProcessPanel({
         {topicId === "duration" && <DurationTable data={topic.description} />}
         {topicId === "cost" && <CostTable data={topic.description} />}
         {briefParagraphs.length > 0 && (
-          <div className="mt-3 max-w-3xl space-y-3 text-[15px] leading-relaxed text-white/70">
+          <div className="mt-3 max-w-3xl space-y-3 text-[15px] leading-relaxed text-white/75">
             <p>{briefParagraphs[0]}</p>
             {showBrief &&
               briefParagraphs.slice(1).map((paragraph) => (
@@ -569,7 +541,7 @@ function ProcessPanel({
                   key={step.title}
                   className="flex items-center gap-3 border-b border-white/[0.07] py-3"
                 >
-                  <span className="w-6 shrink-0 text-xs font-medium tabular-nums text-white/30">
+                  <span className="w-6 shrink-0 text-xs font-semibold tabular-nums text-white/55">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   {Icon ? <Icon className="h-4 w-4 shrink-0 text-[#33a137]" aria-hidden="true" /> : null}
@@ -589,7 +561,7 @@ function DurationTable({ data }) {
   return (
     <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">
       <table className="w-full text-left text-[15px]">
-        <thead className="bg-white/[0.04] text-[11px] uppercase tracking-[0.14em] text-white/45">
+        <thead className="bg-white/[0.05] text-[11px] uppercase tracking-[0.14em] text-white/65">
           <tr>
             {data.headers.map((header) => (
               <th key={header || "size"} className="px-4 py-3 font-medium">
@@ -602,7 +574,7 @@ function DurationTable({ data }) {
           {data.rows.map((row) => (
             <tr key={row[0]} className="border-t border-white/10">
               {row.map((cell, index) => (
-                <td key={`${row[0]}-${index}`} className={`px-4 py-3.5 ${index === 0 ? "font-medium text-white" : "tabular-nums text-white/75"}`}>
+                <td key={`${row[0]}-${index}`} className={`px-4 py-3.5 ${index === 0 ? "font-medium text-white" : "tabular-nums text-white/80"}`}>
                   {cell}
                 </td>
               ))}
@@ -620,7 +592,7 @@ function CostTable({ data }) {
     <div className="mt-5 grid gap-3 sm:grid-cols-2">
       <RateList title="Grey structure" rows={data.rates.grayStructure} />
       <RateList title="Finishing, from" rows={data.rates.finishing} />
-      {data.note && <p className="text-[13px] leading-relaxed text-white/50 sm:col-span-2">{data.note}</p>}
+      {data.note && <p className="text-[13px] leading-relaxed text-white/65 sm:col-span-2">{data.note}</p>}
     </div>
   )
 }
@@ -628,11 +600,11 @@ function CostTable({ data }) {
 function RateList({ title, rows }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-white/45">{title}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-white/65">{title}</p>
       <ul className="mt-3 space-y-2">
         {rows.map((row) => (
           <li key={row[0]} className="flex items-center justify-between gap-3 border-t border-white/[0.06] pt-2 text-[15px] first:border-0 first:pt-0">
-            <span className="text-white/75">{row[0]}</span>
+            <span className="text-white/80">{row[0]}</span>
             <span className="font-medium text-[#f7b928]">{row[1]}</span>
           </li>
         ))}
@@ -641,122 +613,215 @@ function RateList({ title, rows }) {
   )
 }
 
-function LayoutsPanel({
-  authority,
-  setAuthority,
-  size,
-  setSize,
-  drawings,
-  pdfs,
-  selectedFile,
-  pickFile,
-  openFile,
-  downloadFile,
-}) {
+// Readable names for the drawing files, e.g. "DHALHR-10M-GF.pdf" -> "Ground floor plan".
+function planName(path) {
+  const base = decodeURIComponent(path.split("/").pop() || path).replace(/\.pdf$/i, "")
+  const upper = base.toUpperCase()
+  let match
+  if (/-GF$/.test(upper)) return { title: "Ground floor plan", note: "Full layout" }
+  if (/-FF$/.test(upper)) return { title: "First floor plan", note: "Full layout" }
+  if ((match = upper.match(/-(\d+)OPTION$/))) return { title: `${match[1]} options in one file`, note: "Comparison sheet" }
+  if ((match = upper.match(/-(\d+)X(\d+)-(\d+)$/))) return { title: `${match[1]}×${match[2]} ft plot`, note: `Plan ${match[3]}` }
+  if ((match = upper.match(/-OP(\d+)$/))) return { title: `Option ${match[1]}`, note: "Floor plan" }
+  if (/DRAWINGS/.test(upper)) return { title: "Complete drawing set", note: "All floors" }
+  return { title: fileLabel(path), note: "Drawing" }
+}
+
+function downloadFile(file) {
+  const link = document.createElement("a")
+  link.href = file
+  link.download = file.split("/").pop()
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+function Segmented({ label, options, value, onChange }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-2">
-          {["DHA", "LDA"].map((name) => (
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-white/[0.06] p-1 ring-1 ring-white/10">
+      {options.map((option) => {
+        const active = option === value
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(option)}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]/70 ${
+              active ? "bg-white text-[#071018] shadow" : "text-white/75 hover:text-white"
+            }`}
+          >
+            {option}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function ElevationViewer({ images, size }) {
+  const [index, setIndex] = useState(0)
+  const current = images[Math.min(index, images.length - 1)]
+  const go = (step) => setIndex((i) => (i + step + images.length) % images.length)
+
+  return (
+    <div>
+      <div className="group relative aspect-[5/4] overflow-hidden rounded-2xl bg-[#0c1726] ring-1 ring-white/10">
+        <Image
+          key={current}
+          src={current}
+          alt={`${size} house elevation ${index + 1}`}
+          fill
+          sizes="(min-width: 1024px) 560px, 100vw"
+          className="object-cover"
+        />
+        <span className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
+        <span className="absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+          Elevation {index + 1} / {images.length}
+        </span>
+        <a
+          href={current}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-black/75"
+        >
+          <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> Full size
+        </a>
+        {images.length > 1 && (
+          <>
             <button
-              key={name}
               type="button"
-              onClick={() => setAuthority(name)}
-              className={`rounded-xl py-2.5 text-sm font-semibold transition ${
-                authority === name
-                  ? "bg-[#33a137] text-white"
-                  : "bg-white/5 text-white/70 ring-1 ring-white/10"
+              onClick={() => go(-1)}
+              aria-label="Previous elevation"
+              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#071018] shadow-lg transition hover:bg-[#f7b928]"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next elevation"
+              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#071018] shadow-lg transition hover:bg-[#f7b928]"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </>
+        )}
+        <p className="absolute bottom-3 left-4 text-sm font-semibold text-white">{size} · front elevation</p>
+      </div>
+      {images.length > 1 && (
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {images.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`Show elevation ${i + 1}`}
+              aria-current={i === index ? "true" : undefined}
+              className={`relative h-14 w-16 shrink-0 overflow-hidden rounded-lg ring-2 transition sm:h-16 sm:w-20 ${
+                i === index ? "ring-[#f7b928]" : "opacity-70 ring-transparent hover:opacity-100"
               }`}
             >
-              {name}
+              <Image src={src} alt="" fill sizes="80px" className="object-cover" />
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {SIZES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setSize(item)}
-              className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
-                size === item
-                  ? "bg-white text-[#071018]"
-                  : "bg-white/5 text-white/70 ring-1 ring-white/10"
-              }`}
-            >
-              {item}
-            </button>
-          ))}
+      )}
+    </div>
+  )
+}
+
+function LayoutsPanel({ authority, setAuthority, size, setSize, files, onOpenPdf, onQuote }) {
+  const images = files.filter((file) => /\.(jpg|jpeg|png|webp)$/i.test(file))
+  const plans = files
+    .filter((file) => /\.pdf$/i.test(file))
+    .map((file) => ({ file, ...planName(file) }))
+    // Keep related plans together: "Option 1, 2, 3", then "30×75 ft plot, Plan 1, 2, 3", and so on.
+    .sort((x, y) => x.title.localeCompare(y.title, "en", { numeric: true }) || x.note.localeCompare(y.note, "en", { numeric: true }))
+
+  return (
+    <div>
+      <div className="flex flex-col gap-4 border-b border-white/10 pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">Approved house layouts</h3>
+          <p className="mt-1.5 text-[15px] text-white/75">
+            Ready designs for {authority} plots. Look through them, open any plan, or download it.
+          </p>
         </div>
-        <p className="text-[13px] text-white/45">
-          {`${pdfs.length} drawing${pdfs.length === 1 ? "" : "s"} · ${authority} · ${size}`}
-        </p>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <Segmented label="Authority" options={["DHA", "LDA"]} value={authority} onChange={setAuthority} />
+          <Segmented label="Plot size" options={SIZES} value={size} onChange={setSize} />
+        </div>
       </div>
 
-      <div className="min-w-0">
-        {drawings.length > 0 && (
-          <div className="mb-3 flex gap-2 overflow-x-auto">
-            {drawings.slice(0, 8).map((src) => (
-              <button
-                key={src}
-                type="button"
-                onClick={() => pickFile(src)}
-                aria-label={fileLabel(src)}
-                className={`shrink-0 overflow-hidden rounded-lg ring-2 ${
-                  selectedFile === src ? "ring-[#f7b928]" : "ring-transparent"
-                }`}
-              >
-                <Image src={src} alt="" width={144} height={96} sizes="144px" className="h-20 w-28 object-cover sm:h-24 sm:w-36" />
-              </button>
-            ))}
-          </div>
-        )}
+      <div className={`mt-6 grid gap-6 ${images.length ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8" : ""}`}>
+        {images.length > 0 && <ElevationViewer key={`${authority}-${size}`} images={images} size={size} />}
 
-        {pdfs.length > 0 ? (
-          <div className="grid gap-1.5 sm:grid-cols-2">
-            {pdfs.map((file) => {
-              const active = selectedFile === file
-              return (
-                <button
+        <div className="min-w-0">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold text-white">Floor plans</p>
+            <span className="rounded-full bg-white/[0.07] px-2.5 py-0.5 text-xs font-semibold text-white/75">
+              {plans.length} PDF{plans.length === 1 ? "" : "s"}
+            </span>
+          </div>
+
+          {plans.length > 0 ? (
+            <ul className={`mt-3 grid gap-2 ${images.length ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+              {plans.map(({ file, title, note }) => (
+                <li
                   key={file}
-                  type="button"
-                  onClick={() => pickFile(file)}
-                  className={`truncate rounded-xl border px-3.5 py-2.5 text-left text-[13px] transition ${
-                    active
-                      ? "border-[#33a137] bg-[#33a137]/15 text-white"
-                      : "border-white/10 bg-white/[0.03] text-white/75 hover:bg-white/[0.06]"
-                  }`}
+                  className="group flex items-center gap-3 rounded-xl bg-white/[0.04] p-2.5 pr-2 ring-1 ring-white/10 transition hover:bg-white/[0.07] hover:ring-white/20"
                 >
-                  {fileLabel(file)}
-                </button>
-              )
-            })}
-          </div>
-        ) : (
-          <p className="rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-white/55">
-            No {authority} drawings are listed for {size} yet.
-          </p>
-        )}
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f7b928]/15 text-[#f7b928]">
+                    <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </span>
+                  <button type="button" onClick={() => onOpenPdf(file)} className="min-w-0 flex-1 text-left">
+                    <span className="block truncate text-sm font-semibold text-white">{title}</span>
+                    <span className="block text-xs text-white/65">
+                      {note} · {authority} {size}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenPdf(file)}
+                    className="hidden rounded-full bg-white/[0.08] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#33a137] sm:inline-flex"
+                  >
+                    View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadFile(file)}
+                    aria-label={`Download ${title}`}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/75 transition hover:bg-white/10 hover:text-white"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-3 rounded-xl border border-dashed border-white/20 px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-white">No {authority} plans for {size} yet</p>
+              <p className="mt-1 text-sm text-white/70">We can draw one for your plot. Ask for a quote below.</p>
+            </div>
+          )}
 
-        {selectedFile && (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#33a137]/15 to-[#f7b928]/10 p-4 ring-1 ring-white/10">
+            <div>
+              <p className="text-sm font-semibold text-white">Need a custom layout?</p>
+              <p className="text-xs text-white/70">Tell us your plot and we&apos;ll design and price it.</p>
+            </div>
             <button
               type="button"
-              onClick={openFile}
-              className="rounded-full bg-[#33a137] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018]"
+              onClick={onQuote}
+              className="group inline-flex items-center gap-1.5 rounded-full bg-[#33a137] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#f7b928] hover:text-[#071018]"
             >
-              Open
-            </button>
-            <button
-              type="button"
-              onClick={downloadFile}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Download
+              Get a quote
+              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
-        )}
+        </div>
       </div>
     </div>
   )
@@ -775,7 +840,7 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
           <Check className="h-6 w-6" />
         </div>
         <h3 className="text-lg font-semibold">Request sent</h3>
-        <p className="mt-1 max-w-sm text-sm text-white/65">
+        <p className="mt-1 max-w-sm text-sm text-white/75">
           We will reply with a quotation based on the size, finish, and location you entered.
         </p>
         <button
@@ -795,7 +860,7 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {QUOTE_FIELDS.map((field) => (
             <label key={field.name} className="block">
-              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
+              <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/65">
                 {field.label}
               </span>
               <select
@@ -817,7 +882,7 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
+            <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/65">
               Notes
             </span>
             <input
@@ -825,11 +890,11 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
               value={quote.notes}
               onChange={update}
               placeholder="Plot size, elevation, timeline"
-              className="w-full rounded-xl border border-white/10 bg-[#0c1824] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#33a137]"
+              className="w-full rounded-xl border border-white/10 bg-[#0c1824] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-white/45 focus:border-[#33a137]"
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
+            <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/65">
               Phone
             </span>
             <input
@@ -839,7 +904,7 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
               value={quote.phone}
               onChange={update}
               placeholder="03xx xxxxxxx"
-              className="w-full rounded-xl border border-white/10 bg-[#0c1824] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#33a137]"
+              className="w-full rounded-xl border border-white/10 bg-[#0c1824] px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-white/45 focus:border-[#33a137]"
             />
           </label>
         </div>
@@ -860,7 +925,7 @@ function QuotePanel({ quote, setQuote, status, onSubmit, onReset }) {
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f7b928]">
           What you get
         </p>
-        <ul className="mt-3 space-y-3 text-sm text-white/75">
+        <ul className="mt-3 space-y-3 text-sm text-white/80">
           <li>A cost built from your size, floors, and finish.</li>
           <li>Grey structure and finishing priced separately.</li>
           <li>A call back on the number you enter.</li>

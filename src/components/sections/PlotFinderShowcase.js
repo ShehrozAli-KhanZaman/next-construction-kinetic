@@ -59,7 +59,7 @@ const TARGET = { x: 370, y: 196, w: 46, h: 56 }
 function MapPreview({ animate }) {
   return (
     <div className="relative">
-      <div className="absolute -inset-6 rounded-[32px] bg-gradient-to-br from-[#33a137]/25 via-transparent to-[#f7b928]/20 blur-2xl" />
+      <div className="pointer-events-none absolute -inset-10 bg-[radial-gradient(closest-side_at_20%_20%,rgba(51,161,55,0.22),transparent),radial-gradient(closest-side_at_85%_85%,rgba(247,185,40,0.18),transparent)]" />
       <div className="relative overflow-hidden rounded-[20px] bg-[#f4f6f9] ring-1 ring-white/20 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] transition duration-500 group-hover:ring-[#f7b928]/60 group-hover:shadow-[0_48px_90px_-30px_rgba(0,0,0,0.9)]">
         <svg viewBox="0 0 600 450" className="block h-auto w-full" role="img" aria-label="Illustration of a plot highlighted on a block map">
           <defs>
@@ -147,7 +147,7 @@ function MapPreview({ animate }) {
           </span>
         </motion.div>
       </div>
-      <p className="mt-3 text-center text-[11px] text-white/35">Illustration. The finder uses the real DHA plot coordinates.</p>
+      <p className="mt-3 text-center text-[11px] text-white/55">Illustration. The finder uses the real DHA plot coordinates.</p>
     </div>
   )
 }
@@ -190,7 +190,7 @@ export default function PlotFinderShowcase() {
                   {i < STEPS.length - 1 && (
                     <ArrowRight
                       size={14}
-                      className="absolute -right-[13px] top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-[#0c1725] text-white/30 sm:block"
+                      className="absolute -right-[13px] top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-[#0c1725] text-white/45 sm:block"
                     />
                   )}
                   <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#33a137]/15 text-[#5fd163]">
@@ -211,7 +211,7 @@ export default function PlotFinderShowcase() {
             <motion.dl {...rise(0.25)} className="mt-8 grid max-w-md grid-cols-3 divide-x divide-white/10 rounded-2xl bg-white/[0.03] py-3 ring-1 ring-white/[0.07]">
               {STATS.map(({ value, label }) => (
                 <div key={label} className="flex flex-col items-center px-2 text-center">
-                  <dt className="order-2 text-[10px] font-medium uppercase tracking-[0.14em] text-white/45">{label}</dt>
+                  <dt className="order-2 text-[10px] font-medium uppercase tracking-[0.14em] text-white/65">{label}</dt>
                   <dd className="order-1 text-xl font-bold text-white sm:text-2xl">{value}</dd>
                 </div>
               ))}

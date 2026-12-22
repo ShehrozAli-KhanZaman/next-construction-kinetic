@@ -162,7 +162,7 @@ export default function PropertySearch() {
                     type="button"
                     onClick={() => button.onPress()}
                     className={`relative rounded-full text-xs font-medium transition ${
-                      active ? "text-white" : "text-white/55 hover:text-white"
+                      active ? "text-white" : "text-white/70 hover:text-white"
                     }`}
                   >
                     {active && (
@@ -179,7 +179,7 @@ export default function PropertySearch() {
             </div>
 
             <label className="block min-w-0 md:w-[108px] md:shrink-0">
-              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
+              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/65 md:mb-1 md:text-[10px]">
                 Type
               </span>
               <select
@@ -214,7 +214,7 @@ export default function PropertySearch() {
           <button
             type="button"
             onClick={() => setShowMoreOptions((open) => !open)}
-            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-white/55 transition hover:text-[#f7b928]"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-white/70 transition hover:text-[#f7b928]"
           >
             {showMoreOptions ? "Hide size and price" : "Size and price"}
             <ChevronDown className={`h-3.5 w-3.5 transition ${showMoreOptions ? "rotate-180" : ""}`} />
@@ -235,7 +235,7 @@ export default function PropertySearch() {
                     ["Max size", "max", "Marla"],
                   ].map(([label, field, placeholder]) => (
                     <label key={field} className="block">
-                      <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
+                      <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/65 md:mb-1 md:text-[10px]">
                         {label}
                       </span>
                       <input
@@ -248,7 +248,7 @@ export default function PropertySearch() {
                     </label>
                   ))}
                   <label className="block">
-                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
+                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/65 md:mb-1 md:text-[10px]">
                       Min price
                     </span>
                     <input
@@ -260,7 +260,7 @@ export default function PropertySearch() {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/45 md:mb-1 md:text-[10px]">
+                    <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-white/65 md:mb-1 md:text-[10px]">
                       Max price
                     </span>
                     <input
