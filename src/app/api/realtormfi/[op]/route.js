@@ -1,9 +1,10 @@
 // Public, read-only house data: /api/realtormfi/{sections|houses|house|filters|media}
 import { NextResponse } from "next/server"
 import { FLASK_URL, callFlask, json } from "../_lib/flask"
-import { SHOW_HOUSE_NUMBER } from "@/utils/realtormfiConfig"
+import { SHOW_HOUSE_NUMBER, SHOW_LOCATION_MAP } from "@/utils/realtormfiConfig"
 
 const PUBLIC_OPS = new Set(["sections", "houses", "house", "filters"])
+if (SHOW_LOCATION_MAP) PUBLIC_OPS.add("location")
 const ALLOWED_PARAMS = new Set(["per_section", "size", "area", "q", "price_min", "price_max", "sort", "page", "per_page", "house_id"])
 
 // While house numbers are hidden (realtormfiConfig), remove them from the data itself too, so
@@ -46,6 +47,6 @@ export async function GET(request, { params }) {
   const search = new URLSearchParams()
   incoming.forEach((value, key) => ALLOWED_PARAMS.has(key) && search.set(key, value.slice(0, 200)))
   const text = search.toString()
-  const { response } = await callFlask(op, { search: text ? `?${text}` : "", cacheSeconds: 60, transform: hideHouseNumbers })
+  const { response } = await callFlask(op, { search: text ? `?${text}` : "", cacheSeconds: op === "location" ? 3600 : 60, transform: hideHouseNumbers })
   return response
 }

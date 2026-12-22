@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { ArrowRight, ChevronLeft, ChevronRight, Home } from "lucide-react"
+import { ArrowRight, CalendarClock, ChevronLeft, ChevronRight, Home, MapPin, Ruler } from "lucide-react"
 import PropertyCard from "@/components/realtormfi/PropertyCard"
 import { fetchFilters, fetchHouses, sizeName } from "@/utils/realtormfiApi"
 
@@ -22,14 +22,23 @@ const reveal = {
 
 function CardSkeleton() {
   return (
-    <div className="w-[82vw] max-w-[320px] shrink-0 animate-pulse overflow-hidden rounded-2xl bg-white/5 sm:w-[300px]">
-      <div className="aspect-[4/3] bg-white/10" />
+    <div className="w-[82vw] max-w-[320px] shrink-0 animate-pulse overflow-hidden rounded-2xl bg-slate-200/70 sm:w-[300px]">
+      <div className="aspect-[4/3] bg-slate-300/60" />
       <div className="space-y-3 p-4">
-        <div className="h-4 w-2/3 rounded bg-white/10" />
-        <div className="h-3 w-1/2 rounded bg-white/10" />
-        <div className="h-3 w-3/4 rounded bg-white/10" />
+        <div className="h-4 w-2/3 rounded bg-slate-300/70" />
+        <div className="h-3 w-1/2 rounded bg-slate-300/50" />
+        <div className="h-3 w-3/4 rounded bg-slate-300/50" />
       </div>
     </div>
+  )
+}
+
+function Fact({ icon: Icon, children }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm ring-1 ring-slate-200">
+      <Icon size={14} className="text-amber-500" />
+      {children}
+    </span>
   )
 }
 
@@ -39,6 +48,7 @@ export default function FeaturedHouses() {
   const [visible, setVisible] = useState(false)
   const [tabs, setTabs] = useState([])
   const [total, setTotal] = useState(null)
+  const [areaCount, setAreaCount] = useState(null)
   const [size, setSize] = useState("") // "" = all sizes
   const [houses, setHouses] = useState(null)
   const [error, setError] = useState(null)
@@ -65,6 +75,7 @@ export default function FeaturedHouses() {
           .sort((a, b) => (b.size_marla || 0) - (a.size_marla || 0))
         setTabs(sizes)
         setTotal((data.sizes || []).reduce((n, s) => n + s.count, 0))
+        setAreaCount((data.areas || []).length)
       })
       .catch(() => {})
     return () => controller.abort()
@@ -108,40 +119,49 @@ export default function FeaturedHouses() {
 
   const viewAllHref = "/properties/houses"
   const tabClass = (active) =>
-    `shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition ${
-      active ? "bg-[#f7b928] text-[#071018]" : "bg-white/5 text-white/80 ring-1 ring-white/10 hover:bg-white/10 hover:text-white"
+    `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+      active ? "bg-slate-900 text-white shadow-md shadow-slate-900/20" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-slate-900"
     }`
+  const arrowClass =
+    "hidden h-11 w-11 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:cursor-default disabled:opacity-40 md:flex"
 
   return (
     <section id="houses" ref={sectionRef} className="relative px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="houses-title">
-      <div className="mx-auto w-full max-w-6xl">
-        <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-80px" }}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f7b928]">Houses for sale</p>
-          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 id="houses-title" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-                Latest houses in DHA Lahore
-              </h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">
-                Hand-picked listings, updated daily.
-                {total ? ` ${total} houses available now.` : ""}
+      <motion.div
+        variants={reveal}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "-80px" }}
+        className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-[32px] bg-gradient-to-br from-[#fff8ea] via-white to-[#eef5ff] px-5 py-10 text-slate-900 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)] ring-1 ring-white/20 sm:px-10 sm:py-14">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-300/30 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-emerald-300/20 blur-3xl" aria-hidden="true" />
+
+        <div className="relative">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                Houses for sale
               </p>
+              <h2 id="houses-title" className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-[42px]">
+                Latest houses in <span className="text-[#33a137]">DHA Lahore</span>
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                Hand-picked listings from trusted agents, refreshed every morning. Pick a size to see what&apos;s available.
+              </p>
+              {total ? (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Fact icon={Home}>{total.toLocaleString()} houses</Fact>
+                  {areaCount ? <Fact icon={MapPin}>{areaCount} phases &amp; blocks</Fact> : null}
+                  <Fact icon={CalendarClock}>Updated daily</Fact>
+                </div>
+              ) : null}
             </div>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => scrollByPage(-1)}
-                disabled={edges.start}
-                aria-label="Previous houses"
-                className="hidden h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/20 disabled:cursor-default disabled:opacity-30 md:flex">
+              <button type="button" onClick={() => scrollByPage(-1)} disabled={edges.start} aria-label="Previous houses" className={arrowClass}>
                 <ChevronLeft size={20} />
               </button>
-              <button
-                type="button"
-                onClick={() => scrollByPage(1)}
-                disabled={edges.end}
-                aria-label="More houses"
-                className="hidden h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/20 disabled:cursor-default disabled:opacity-30 md:flex">
+              <button type="button" onClick={() => scrollByPage(1)} disabled={edges.end} aria-label="More houses" className={arrowClass}>
                 <ChevronRight size={20} />
               </button>
             </div>
@@ -149,7 +169,7 @@ export default function FeaturedHouses() {
 
           {tabs.length > 1 && (
             <div
-              className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
+              className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
               role="tablist"
               aria-label="House size">
               <button type="button" role="tab" aria-selected={size === ""} onClick={() => setSize("")} className={tabClass(size === "")}>
@@ -163,6 +183,7 @@ export default function FeaturedHouses() {
                   aria-selected={size === t.size_label}
                   onClick={() => setSize(t.size_label)}
                   className={tabClass(size === t.size_label)}>
+                  <Ruler size={13} className="mr-1.5 inline -mt-0.5 opacity-60" />
                   {sizeName(t.size_label, t.size_marla)}
                 </button>
               ))}
@@ -172,48 +193,52 @@ export default function FeaturedHouses() {
           <div
             ref={scroller}
             onScroll={updateEdges}
-            className="-mx-4 mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-4 pb-6 pt-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+            className="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-5 pb-8 pt-2 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 [&::-webkit-scrollbar]:hidden"
             aria-label="Houses for sale, scroll sideways for more">
             {error ? (
-              <div className="w-full rounded-2xl bg-white/5 p-8 text-center text-sm text-white/70 ring-1 ring-white/10">
+              <div className="w-full rounded-2xl bg-white p-8 text-center text-sm text-slate-600 ring-1 ring-slate-200">
                 Houses couldn&apos;t be loaded right now.{" "}
-                <Link href={viewAllHref} className="font-semibold text-[#f7b928] hover:underline">
+                <Link href={viewAllHref} className="font-semibold text-amber-600 hover:underline">
                   See all houses
                 </Link>
               </div>
             ) : houses === null ? (
               [0, 1, 2, 3].map((i) => <CardSkeleton key={i} />)
             ) : houses.length === 0 ? (
-              <div className="w-full rounded-2xl bg-white/5 p-8 text-center text-sm text-white/70 ring-1 ring-white/10">
-                <Home className="mx-auto mb-2 text-white/40" size={28} />
+              <div className="w-full rounded-2xl bg-white p-8 text-center text-sm text-slate-600 ring-1 ring-slate-200">
+                <Home className="mx-auto mb-2 text-slate-400" size={28} />
                 No houses listed in this size right now.
               </div>
             ) : (
               <>
                 {houses.map((house) => (
                   <div key={house.house_id} className="w-[82vw] max-w-[320px] shrink-0 snap-start sm:w-[300px]">
-                    <PropertyCard house={house} />
+                    <PropertyCard house={house} className="shadow-[0_18px_40px_-18px_rgba(15,23,42,0.55)]" />
                   </div>
                 ))}
                 <Link
                   href={viewAllHref}
-                  className="flex w-[60vw] max-w-[220px] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl bg-white/[0.04] text-center ring-1 ring-white/10 transition hover:bg-white/[0.08] sm:w-[220px]">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f7b928] text-[#071018]">
+                  className="group flex w-[60vw] max-w-[220px] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 text-center transition hover:border-amber-400 hover:bg-white sm:w-[220px]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400 text-slate-900 transition group-hover:scale-110">
                     <ArrowRight size={22} />
                   </span>
-                  <span className="text-sm font-semibold">View all houses</span>
+                  <span className="text-sm font-semibold text-slate-800">View all houses</span>
+                  {total ? <span className="-mt-2 text-xs text-slate-500">{total.toLocaleString()} listed</span> : null}
                 </Link>
               </>
             )}
           </div>
 
-          <Link
-            href={viewAllHref}
-            className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#071018] transition hover:bg-[#f7b928]">
-            View all houses <ArrowRight size={16} />
-          </Link>
-        </motion.div>
-      </div>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-6">
+            <p className="text-sm text-slate-500">Call or WhatsApp the agent directly from any listing.</p>
+            <Link
+              href={viewAllHref}
+              className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:bg-[#33a137]">
+              Browse all houses <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </motion.div>
     </section>
   )
 }

@@ -56,7 +56,7 @@ function Listings({ onAuthError }) {
   const total = sections?.reduce((n, s) => n + s.total, 0) ?? 0
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-4 overflow-x-hidden px-4 py-8 sm:px-6">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 overflow-x-hidden px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Listings</h1>

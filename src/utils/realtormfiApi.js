@@ -56,6 +56,8 @@ export const fetchSections = (params, signal) => request(`sections${query(params
 export const fetchHouses = (params, signal) => request(`houses${query(params)}`, { signal })
 export const fetchHouse = (houseId, signal) => request(`house${query({ house_id: houseId })}`, { signal })
 export const fetchFilters = (signal) => request("filters", { signal })
+/** Block-level location: { precision: "block", latitude, longitude, radius_m } or { precision: "none" }. */
+export const fetchLocation = (houseId, signal) => request(`location${query({ house_id: houseId })}`, { signal })
 
 // ---------- admin (session = HttpOnly cookie set by /api/realtormfi/admin/login) ----------
 
@@ -165,6 +167,20 @@ export function houseHeading(house) {
 
 export function houseTitle(house) {
   return [houseHeading(house), house.area].filter(Boolean).join(", ")
+}
+
+// Bare answers that say nothing on their own as a chip ("Yes" without its column name).
+const EMPTY_ANSWERS = new Set(["no", "none", "nil", "n/a", "na", "-", "--", "0", "x", "yes", "y"])
+
+/** Feature chips without bare "No"/"Yes" answers or repeats (the API also does this after its next deploy). */
+export function houseFeatures(house) {
+  const seen = new Set()
+  return (house.features || []).filter((f) => {
+    const key = String(f || "").trim().toLowerCase()
+    if (!key || EMPTY_ANSWERS.has(key) || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 export function houseCode(house) {
