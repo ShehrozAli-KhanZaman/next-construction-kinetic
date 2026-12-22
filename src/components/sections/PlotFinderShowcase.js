@@ -16,10 +16,26 @@ const STATS = [
 ]
 
 const STEPS = [
-  { icon: Layers, title: "Choose the area", text: "Any DHA Lahore phase, from Phase 1 to 9 Town." },
-  { icon: Compass, title: "Pick the block", text: "Only blocks of that area are listed." },
-  { icon: Search, title: "Enter the plot number", text: "The map flies to the plot and its neighbours." },
+  { icon: Layers, title: "Choose area" },
+  { icon: Compass, title: "Pick block" },
+  { icon: Search, title: "Enter plot no." },
 ]
+
+// The main call to action, used beside the text and (on phones) under the map.
+function OpenFinderButton({ className = "" }) {
+  return (
+    <Link
+      href="/plot-finder"
+      className={`group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#2f9a33] to-[#3fb544] py-3.5 pl-3.5 pr-6 text-base font-semibold text-white shadow-[0_18px_40px_-12px_rgba(51,161,55,0.65)] ring-1 ring-white/15 transition duration-300 hover:-translate-y-0.5 hover:from-[#f7b928] hover:to-[#ffcf4d] hover:text-[#071018] hover:shadow-[0_22px_44px_-12px_rgba(247,185,40,0.6)] ${className}`}>
+      <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/25 opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100" />
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 transition group-hover:bg-[#071018]/10">
+        <MapPin size={18} strokeWidth={2.4} />
+      </span>
+      Open Plot Finder
+      <ArrowRight size={18} className="transition duration-300 group-hover:translate-x-1" />
+    </Link>
+  )
+}
 
 // Plot grid for the drawing: [x, y, w, h]. Rows of plots between roads.
 const PLOTS = (() => {
@@ -43,7 +59,7 @@ function MapPreview({ animate }) {
   return (
     <div className="relative">
       <div className="absolute -inset-6 rounded-[36px] bg-gradient-to-br from-[#33a137]/25 via-transparent to-[#f7b928]/20 blur-2xl" />
-      <div className="relative overflow-hidden rounded-[28px] bg-[#f4f6f9] ring-1 ring-white/20 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]">
+      <div className="relative overflow-hidden rounded-[28px] bg-[#f4f6f9] ring-1 ring-white/20 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] transition duration-500 group-hover:ring-[#f7b928]/60 group-hover:shadow-[0_48px_90px_-30px_rgba(0,0,0,0.9)]">
         <svg viewBox="0 0 600 450" className="block h-auto w-full" role="img" aria-label="Illustration of a plot highlighted on a block map">
           <defs>
             <pattern id="pf-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -109,6 +125,11 @@ function MapPreview({ animate }) {
           </span>
         </motion.div>
 
+        {/* hover hint: the whole preview opens the finder */}
+        <span className="pointer-events-none absolute right-3 top-3 hidden items-center gap-1.5 rounded-full bg-[#071018]/85 px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-300 group-hover:opacity-100 sm:right-4 sm:top-4 lg:inline-flex">
+          Open the map <ArrowRight size={13} />
+        </span>
+
         {/* result card */}
         <motion.div
           initial={animate ? { opacity: 0, y: 14 } : false}
@@ -163,44 +184,50 @@ export default function PlotFinderShowcase() {
               See exactly where a plot sits before you visit: its block, the roads and parks around it, and the plots next door.
             </motion.p>
 
-            <motion.ol {...rise(0.15)} className="mt-8 space-y-3">
-              {STEPS.map(({ icon: Icon, title, text }, i) => (
-                <li key={title} className="flex items-start gap-4 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.07]">
+            <motion.ol {...rise(0.15)} className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
+              {STEPS.map(({ icon: Icon, title }, i) => (
+                <li
+                  key={title}
+                  className="relative flex flex-col items-center gap-2.5 rounded-2xl bg-white/[0.04] px-2 py-4 text-center ring-1 ring-white/[0.08] sm:flex-row sm:px-4 sm:text-left">
+                  {i < STEPS.length - 1 && (
+                    <ArrowRight
+                      size={14}
+                      className="absolute -right-[13px] top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-[#0c1725] text-white/30 sm:block"
+                    />
+                  )}
                   <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#33a137]/15 text-[#5fd163]">
                     <Icon size={18} />
                     <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#f7b928] text-[10px] font-bold text-[#071018]">
                       {i + 1}
                     </span>
                   </span>
-                  <span>
-                    <span className="block text-sm font-semibold text-white">{title}</span>
-                    <span className="mt-0.5 block text-[13px] text-white/55">{text}</span>
-                  </span>
+                  <span className="text-[13px] font-semibold leading-tight text-white sm:text-sm">{title}</span>
                 </li>
               ))}
             </motion.ol>
 
-            <motion.div {...rise(0.2)} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link
-                href="/plot-finder"
-                className="group inline-flex items-center gap-2 rounded-full bg-[#33a137] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#33a137]/25 transition hover:bg-[#f7b928] hover:text-[#071018]">
-                Open plot finder
-                <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
-              </Link>
-              <dl className="flex gap-6">
-                {STATS.map(({ value, label }) => (
-                  <div key={label}>
-                    <dt className="sr-only">{label}</dt>
-                    <dd className="text-xl font-bold text-white">{value}</dd>
-                    <dd className="text-[11px] uppercase tracking-wide text-white/45">{label}</dd>
-                  </div>
-                ))}
-              </dl>
+            <motion.div {...rise(0.2)} className="mt-8">
+              <OpenFinderButton className="w-full sm:w-auto" />
             </motion.div>
+
+            <motion.dl {...rise(0.25)} className="mt-8 grid max-w-md grid-cols-3 divide-x divide-white/10 rounded-2xl bg-white/[0.03] py-3 ring-1 ring-white/[0.07]">
+              {STATS.map(({ value, label }) => (
+                <div key={label} className="flex flex-col items-center px-2 text-center">
+                  <dt className="order-2 text-[10px] font-medium uppercase tracking-[0.14em] text-white/45">{label}</dt>
+                  <dd className="order-1 text-xl font-bold text-white sm:text-2xl">{value}</dd>
+                </div>
+              ))}
+            </motion.dl>
           </div>
 
           <motion.div {...rise(0.1)}>
-            <MapPreview animate={animate} />
+            <Link
+              href="/plot-finder"
+              aria-label="Open Plot Finder"
+              className="group block rounded-[28px] transition duration-500 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7b928]">
+              <MapPreview animate={animate} />
+            </Link>
+            <OpenFinderButton className="mt-5 w-full lg:hidden" />
           </motion.div>
         </div>
       </div>
